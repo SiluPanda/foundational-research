@@ -19,13 +19,17 @@ from doc2json_pipeline import (
     normalize_funsd_form,
     normalize_gnhk_page,
     normalize_handwritten_form,
+    normalize_hyperbots_printed_doc,
     normalize_iam_handwritten_note,
     normalize_printed_invoice,
     normalize_table_gridlines,
     reward_arithmetic_consistency,
+    reward_exact_numbers,
     reward_extraction_f1,
     reward_json_schema,
     reward_no_column_duplication,
+    reward_table_completeness,
+    select_best_of_n_consensus,
 )
 
 
@@ -190,6 +194,110 @@ class TestDoc2JsonV2Pipeline(unittest.TestCase):
     def test_json_schema_structure(self):
         self.assertEqual(set(DOC2JSON_JSON_SCHEMA["required"]), set(REQUIRED_TOP_LEVEL_KEYS))
         self.assertFalse(DOC2JSON_JSON_SCHEMA["additionalProperties"])
+
+    def test_normalize_bad_scan_extracts_aligned_tables(self):
+        sample = {
+            "doc_type": "bank_statement",
+            "taxonomy_name": "Bank Statement",
+            "fields": [{"label": "Account Holder", "value": "Oliver Garcia", "handwritten": False}],
+            "blocks": [
+                {
+                    "label": "table",
+                    "text": (
+                        "Date        Description                    Withdrawals  Deposits  Balance\n"
+                        "07/22/2025  CARD PAYMENT LAKESHORE 2811    $855.25                $17,912.32\n"
+                        "07/25/2025  DIRECT DEPOSIT PAYROLL                      $2,500.00 $20,412.32\n"
+                    ),
+                }
+            ],
+        }
+        out = normalize_bad_scan(sample)
+        self.assertEqual(len(out["line_items"]), 2)
+        self.assertEqual(out["line_items"][0]["date"], "07/22/2025")
+        self.assertEqual(out["line_items"][0]["withdrawals"], "$855.25")
+        self.assertNotIn("deposits", out["line_items"][0])
+        self.assertEqual(out["line_items"][0]["balance"], "$17,912.32")
+        self.assertEqual(out["line_items"][1]["deposits"], "$2,500.00")
+        self.assertEqual(out["line_items"][1]["balance"], "$20,412.32")
+
+        legacy = normalize_bad_scan(sample, include_tables=False)
+        self.assertEqual(legacy["line_items"], [])
+
+    def test_normalize_hyperbots_printed_doc_from_ocr_text(self):
+        sample = {
+            "doc_type": "invoice",
+            "taxonomy_name": "Invoice",
+            "fields": [{"label": "Invoice No.", "value": "SI-0499"}],
+            "ocr_text": (
+                "COMMERCIAL INVOICE\n\n"
+                "Invoice No.: SI-0499\n\n"
+                "Item     Description                 Qty  Unit Price  Amount\n"
+                "PP-9249  A4 copy paper, 5-ream case  25   £24.30      £607.50\n"
+                "CW-7501  Cleanroom wipes (300)       10   £26.05      £260.50\n\n"
+                "Subtotal: £868.00\n"
+            ),
+        }
+        out = normalize_hyperbots_printed_doc(sample)
+        self.assertEqual(len(out["line_items"]), 2)
+        self.assertEqual(out["line_items"][0]["item_code"], "PP-9249")
+        self.assertEqual(out["line_items"][0]["quantity"], "25")
+        self.assertEqual(out["line_items"][0]["unit_price"], "£24.30")
+        self.assertEqual(out["line_items"][0]["price"], "£607.50")
+
+    def test_v3_rewards_exact_numbers_and_table_completeness(self):
+        gold = {
+            "document_type": "invoice",
+            "writing_style": "printed",
+            "title": "Invoice",
+            "fields": {"Invoice No.": "INV-41575", "Total": "$4,436.46"},
+            "line_items": [
+                {"item_code": "A1", "name": "Widget", "quantity": "2", "unit_price": "$10.00", "price": "$20.00"},
+                {"item_code": "B2", "name": "Gadget", "quantity": "3", "unit_price": "$15.00", "price": "$45.00"},
+            ],
+            "checkboxes": {},
+            "signatures": [],
+            "handwritten_notes": [],
+        }
+        exact_pred = dict(gold)
+        digit_slip = dict(gold, fields={"Invoice No.": "INV-41573", "Total": "$436.46"})
+        dropped_tbl = dict(gold, line_items=[])
+
+        r_num = reward_exact_numbers(
+            [json.dumps(exact_pred), json.dumps(digit_slip)],
+            [json.dumps(gold), json.dumps(gold)],
+        )
+        self.assertAlmostEqual(r_num[0], 0.8)
+        self.assertLess(r_num[1], r_num[0])
+
+        r_tbl = reward_table_completeness(
+            [json.dumps(exact_pred), json.dumps(dropped_tbl)],
+            [json.dumps(gold), json.dumps(gold)],
+        )
+        self.assertAlmostEqual(r_tbl[0], 0.6)
+        self.assertEqual(r_tbl[1], -0.6)
+
+    def test_select_best_of_n_consensus_fixes_isolated_digit_slip(self):
+        good = {
+            "document_type": "invoice",
+            "writing_style": "printed",
+            "title": "Invoice",
+            "fields": {"Invoice No.": "INV-41575", "Total": "$20.00"},
+            "line_items": [{"name": "Widget", "quantity": "2", "unit_price": "$10.00", "price": "$20.00"}],
+            "checkboxes": {},
+            "signatures": [],
+            "handwritten_notes": [],
+        }
+        slip = json.loads(json.dumps(good))
+        slip["fields"]["Invoice No."] = "INV-41573"
+        slip["fields"]["Total"] = "$2.00"
+
+        # Even if greedy candidate #0 had the isolated digit slip, 4/5 consensus recovers INV-41575 & $20.00!
+        cands = [json.dumps(slip)] + [json.dumps(good)] * 4
+        doc, _, meta = select_best_of_n_consensus(cands)
+        self.assertIsNotNone(doc)
+        self.assertEqual(doc["fields"]["Invoice No."], "INV-41575")
+        self.assertEqual(doc["fields"]["Total"], "$20.00")
+        self.assertEqual(meta["n_valid"], 5)
 
 
 if __name__ == "__main__":
