@@ -1,1 +1,1024 @@
-# init
+[
+  {
+    "index": 0,
+    "source": "printed_invoice",
+    "writing_style": "printed",
+    "document_type": "invoice",
+    "baseline_strict_json": true,
+    "finetuned_strict_json": true,
+    "baseline_exact_f1": 0.7089,
+    "finetuned_exact_f1": 0.8,
+    "baseline_soft_f1": 0.8285,
+    "finetuned_soft_f1": 0.9891,
+    "gold": {
+      "document_type": "invoice",
+      "writing_style": "printed",
+      "title": "Invoice",
+      "fields": {
+        "invoice_no": "27543706",
+        "invoice_date": "07/20/2020",
+        "seller": "Kaiser, Hays and Cook 460 Richard Forge Lake Maria, CA 86826",
+        "client": "Holland PLC 10833 Hill Courts Suite 606 Collinsland, CA 60385",
+        "seller_tax_id": "980-78-9083",
+        "client_tax_id": "998-85-0115",
+        "iban": "GB82GOCR29918894344551",
+        "total_net_worth": "$ 44 364,64",
+        "total_vat": "$4436,46",
+        "total_gross_worth": "48 801,10"
+      },
+      "line_items": [
+        {
+          "name": "Marble Beautiful White Coffee Table Top Malachite Inlay Art Home Decor H5372",
+          "quantity": "5,00",
+          "unit_price": "271,01",
+          "net_worth": "1355,05",
+          "vat": "10%",
+          "price": "1 490,55"
+        },
+        {
+          "name": "15\"x15\" White Decorative Coffee Table Top Lapis Lazuli Marquetery Patio Décor",
+          "quantity": "4,00",
+          "unit_price": "645,77",
+          "net_worth": "2583,08",
+          "vat": "10%",
+          "price": "2 841,39"
+        },
+        {
+          "name": "16 Inches Marble Coffee Table Top Inlay with Multi Stone at Border Game Table",
+          "quantity": "1,00",
+          "unit_price": "280,50",
+          "net_worth": "280,50",
+          "vat": "10%",
+          "price": "308,55"
+        },
+        {
+          "name": "18\" Black Marble Coffee Table Top Mother of Pearl Inlay Furniture Decors H1883B",
+          "quantity": "3,00",
+          "unit_price": "377,65",
+          "net_worth": "1132,95",
+          "vat": "10%",
+          "price": "1246,24"
+        },
+        {
+          "name": "7'x4' Pietra Dura Marble Dining Hallway Table Top Inlay Design Patio Decor E977A",
+          "quantity": "2,00",
+          "unit_price": "19 506,53",
+          "net_worth": "39 013,06",
+          "vat": "10%",
+          "price": "42 914,37"
+        }
+      ],
+      "checkboxes": {},
+      "signatures": [],
+      "handwritten_notes": []
+    },
+    "baseline_raw": "{\n\"document_type\": \"invoice\",\n\"writing_style\": \"printed\",\n\"title\": \"Invoice\",\n\"fields\": {\n\"invoice_no\": \"27543706\",\n\"date_of_issue\": \"07/20/2020\",\n\"seller_name\": \"Kaiser, Hays and Cook\",\n\"seller_address\": \"460 Richard Forge\\nLake Maria, CA 86826\",\n\"seller_tax_id\": \"980-78-9083\",\n\"seller_iban\": \"GB82GOCR29918894344551\",\n\"client_name\": \"Holland PLC\",\n\"client_address\": \"10833 Hill Courts Suite 606\\nCollinsland, CA 60385\",\n\"client_tax_id\": \"998-85-0115\"\n},\n\"line_items\": [\n{\n\"name\": \"Marble Beautiful White Coffee Table Top Malachite Inlay Art Home Decor H5372\",\n\"quantity\": \"5,00\",\n\"unit_price\": \"271,01\",\n\"net_worth\": \"1 355,05\",\n\"vat\": \"10%\",\n\"price\": \"1 490,55\"\n},\n{\n\"name\": \"15\\\"x15\\\" White Decorative Coffee Table Top Lapis Lazuli Marquetry Patio Décor\",\n\"quantity\": \"4,00\",\n\"unit_price\": \"645,77\",\n\"net_worth\": \"2 583,08\",\n\"vat\": \"10%\",\n\"price\": \"2 841,39\"\n},\n{\n\"name\": \"16 Inches Marble Coffee Table Top Inlay with Multi Stone at Border Game Table\",\n\"quantity\": \"1,00\",\n\"unit_price\": \"280,50\",\n\"net_worth\": \"280,50\",\n\"vat\": \"10%\",\n\"price\": \"308,55\"\n},\n{\n\"name\": \"18\\\" Black Marble Coffee Table Top Mother of Pearl Inlay Furniture Decors H1883B\",\n\"quantity\": \"3,00\",\n\"unit_price\": \"377,65\",\n\"net_worth\": \"1 132,95\",\n\"vat\": \"10%\",\n\"price\": \"1 246,24\"\n},\n{\n\"name\": \"7'x4' Pietra Dura Marble Dining Hallway Table Top Inlay Design Patio Decor E977A\",\n\"quantity\": \"2,00\",\n\"unit_price\": \"19 506,53\",\n\"net_worth\": \"39 013,06\",\n\"vat\": \"10%\",\n\"price\": \"42 914,37\"\n}\n],\n\"checkboxes\": {},\n\"signatures\": [],\n\"handwritten_notes\": []\n}",
+    "finetuned_raw": "{\"document_type\": \"invoice\", \"writing_style\": \"printed\", \"title\": \"Invoice\", \"fields\": {\"invoice_no\": \"27543706\", \"invoice_date\": \"07/20/2020\", \"seller\": \"Kaiser, Hays and Cook 460 Richard Forge Lake Maria, CA 86826\", \"client\": \"Holland PLC 10833 Hill Courts Suite 606 Collinsland, CA 60385\", \"seller_tax_id\": \"980-78-9083\", \"client_tax_id\": \"998-85-0115\", \"iban\": \"GB82GOCR29918894344551\", \"total_net_worth\": \"$44364,64\", \"total_vat\": \"$4436,46\", \"total_gross_worth\": \"$48801,10\"}, \"line_items\": [{\"name\": \"Marble Beautiful White Coffee Table Top Malachite Inlay Art Home Decor H5372\", \"quantity\": \"5,00\", \"unit_price\": \"271,01\", \"net_worth\": \"1355,05\", \"vat\": \"10%\", \"price\": \"1490,55\"}, {\"name\": \"15\\\"x15\\\" White Decorative Coffee Table Top Lapis Lazuli Marquetry Patio Décor\", \"quantity\": \"4,00\", \"unit_price\": \"645,77\", \"net_worth\": \"2583,08\", \"vat\": \"10%\", \"price\": \"2841,39\"}, {\"name\": \"16 Inches Marble Coffee Table Top Inlay with Multi Stone at Border Game Table\", \"quantity\": \"1,00\", \"unit_price\": \"280,50\", \"net_worth\": \"280,50\", \"vat\": \"10%\", \"price\": \"308,55\"}, {\"name\": \"18\\\" Black Marble Coffee Table Top Mother of Pearl Inlay Furniture Decors H1883B\", \"quantity\": \"3,00\", \"unit_price\": \"377,65\", \"net_worth\": \"1132,95\", \"vat\": \"10%\", \"price\": \"1246,24\"}, {\"name\": \"7'x4' Pietra Dura Marble Dining Hallway Table Top Inlay Design Patio Decor E977A\", \"quantity\": \"2,00\", \"unit_price\": \"19506,53\", \"net_worth\": \"39013,06\", \"vat\": \"10%\", \"price\": \"42914,37\"}], \"checkboxes\": {}, \"signatures\": [], \"handwritten_notes\": []}"
+  },
+  {
+    "index": 1,
+    "source": "printed_invoice",
+    "writing_style": "printed",
+    "document_type": "invoice",
+    "baseline_strict_json": true,
+    "finetuned_strict_json": true,
+    "baseline_exact_f1": 0.5581,
+    "finetuned_exact_f1": 0.7273,
+    "baseline_soft_f1": 0.6016,
+    "finetuned_soft_f1": 0.8982,
+    "gold": {
+      "document_type": "invoice",
+      "writing_style": "printed",
+      "title": "Invoice",
+      "fields": {
+        "invoice_no": "57338979",
+        "invoice_date": "05/10/2021",
+        "seller": "Estrada and Sons 70379 Brooks Heights Apt. 110 Lake Megan, WI 84417",
+        "client": "Santana-Sherman 4195 Sutton Plaza Suite 750 Christopherfort, MS 70499",
+        "seller_tax_id": "926-74-0874",
+        "client_tax_id": "939-81-4695",
+        "iban": "GB90ALYU92362362601688809",
+        "total_net_worth": "$13 717,81",
+        "total_vat": "$1371,78",
+        "total_gross_worth": "$15089,59"
+      },
+      "line_items": [
+        {
+          "name": "3'x2' Black Marvels Top Dining Table Italian Handmade Floral Art Christmas Gift",
+          "quantity": "5,00",
+          "unit_price": "2585,00",
+          "net_worth": "12 925,00",
+          "iban": "10%",
+          "price": "14 217,50"
+        },
+        {
+          "name": "12\" Marble Coffee Table Top Multi Stone Peacock & Floral Inlay Home Decors W364",
+          "quantity": "3,00",
+          "unit_price": "264,27",
+          "net_worth": "792,81",
+          "iban": "10%",
+          "price": "872,09"
+        }
+      ],
+      "checkboxes": {},
+      "signatures": [],
+      "handwritten_notes": []
+    },
+    "baseline_raw": "{\n\"document_type\": \"invoice\",\n\"writing_style\": \"printed\",\n\"title\": \"Invoice\",\n\"fields\": {\n\"invoice_no\": \"57338979\",\n\"date_of_issue\": \"05/10/2021\",\n\"seller_name\": \"Estrada and Sons\",\n\"seller_address\": \"70379 Brooks Heights Apt. 110\\nLake Megan, WI 84417\",\n\"seller_tax_id\": \"926-74-0874\",\n\"seller_iban\": \"GB90ALYU92362601688809\",\n\"client_name\": \"Santana-Sherman\",\n\"client_address\": \"4195 Sutton Plaza Suite 750\\nChristopherfort, MS 70499\",\n\"client_tax_id\": \"939-81-4695\"\n},\n\"line_items\": [\n{\n\"name\": \"3'x2' Black Marvels Top Dining Table Italian Handmade Floral Art Christmas Gift\",\n\"quantity\": \"5,00\",\n\"unit_price\": \"2 585,00\",\n\"net_worth\": \"12 925,00\",\n\"vat\": \"10%\",\n\"price\": \"14 217,50\"\n},\n{\n\"name\": \"12' Marble Coffee Table Top Multi Stone Peacock & Floral Inlay Home Decors W364\",\n\"quantity\": \"3,00\",\n\"unit_price\": \"264,27\",\n\"net_worth\": \"792,81\",\n\"vat\": \"10%\",\n\"price\": \"872,09\"\n}\n],\n\"checkboxes\": {},\n\"signatures\": [],\n\"handwritten_notes\": []\n}",
+    "finetuned_raw": "{\"document_type\": \"invoice\", \"writing_style\": \"printed\", \"title\": \"Invoice\", \"fields\": {\"invoice_no\": \"57338979\", \"invoice_date\": \"05/10/2021\", \"seller\": \"Estrada and Sons 70379 Brooks Heights Apt. 110 Lake Megan, WI 84417\", \"client\": \"Santana-Sherman 4195 Sutton Plaza Suite 750 Christopherfort, MS 70499\", \"seller_tax_id\": \"926-74-0874\", \"client_tax_id\": \"939-81-4695\", \"iban\": \"GB90ALYU92362601688809\", \"total_net_worth\": \"$13717,81\", \"total_vat\": \"$1371,78\", \"total_gross_worth\": \"$15089,59\"}, \"line_items\": [{\"name\": \"3'x2' Black Marvels Top Dining Table Italian Handmade Floral Art Christmas Gift\", \"quantity\": \"5,00\", \"unit_price\": \"2585,00\", \"net_worth\": \"12925,00\", \"vat\": \"10%\", \"price\": \"14217,50\"}, {\"name\": \"12' Marble Coffee Table Top Multi Stone Peacock & Floral Inlay Home Decors W364\", \"quantity\": \"3,00\", \"unit_price\": \"264,27\", \"net_worth\": \"792,81\", \"vat\": \"10%\", \"price\": \"872,09\"}], \"checkboxes\": {}, \"signatures\": [], \"handwritten_notes\": []}"
+  },
+  {
+    "index": 2,
+    "source": "printed_invoice",
+    "writing_style": "printed",
+    "document_type": "invoice",
+    "baseline_strict_json": true,
+    "finetuned_strict_json": true,
+    "baseline_exact_f1": 0.6154,
+    "finetuned_exact_f1": 0.8696,
+    "baseline_soft_f1": 0.841,
+    "finetuned_soft_f1": 0.9923,
+    "gold": {
+      "document_type": "invoice",
+      "writing_style": "printed",
+      "title": "Invoice",
+      "fields": {
+        "invoice_no": "17619666",
+        "invoice_date": "03/09/2020",
+        "seller": "Wilkerson Ltd 49006 Saunders Villages Suite 098 North Jennifer, TN 83320",
+        "client": "English-Brown 56684 Tracey Ranch North Gabrielle, SC 15965",
+        "seller_tax_id": "941-97-9699",
+        "client_tax_id": "937-79-7558",
+        "iban": "GB40JKGK45011938135603",
+        "total_net_worth": "$37 654,00",
+        "total_vat": "$3765,40",
+        "total_gross_worth": "$41419,40"
+      },
+      "line_items": [
+        {
+          "name": "Used Couch Dark Blue",
+          "quantity": "2,00",
+          "unit_price": "97,00",
+          "net_worth": "194,00",
+          "vat": "10%",
+          "price": "213,40"
+        },
+        {
+          "name": "Blue Shiny Stone Floral Art Dinning Table Top Marble Kitchen Table Top 48 Inches",
+          "quantity": "3,00",
+          "unit_price": "3960,00",
+          "net_worth": "11 880,00",
+          "vat": "10%",
+          "price": "13 068,00"
+        },
+        {
+          "name": "24\" Sale Online Coffee Top Table Marquetry Inlay Floral Design Christmas Gift",
+          "quantity": "5,00",
+          "unit_price": "1188,00",
+          "net_worth": "5940,00",
+          "vat": "10%",
+          "price": "6534,00"
+        },
+        {
+          "name": "34\"x34\" Marble Round Top Coffee Table Elephant Floral Inlaid Art Christmas Gifts",
+          "quantity": "3,00",
+          "unit_price": "1900,00",
+          "net_worth": "5 700,00",
+          "vat": "10%",
+          "price": "6270,00"
+        },
+        {
+          "name": "35\" Round Marble Coffee Top Table Floral Marquetry Inlay Furniture Decors B430",
+          "quantity": "4,00",
+          "unit_price": "1259,00",
+          "net_worth": "5036,00",
+          "vat": "10%",
+          "price": "5539,60"
+        },
+        {
+          "name": "54 Inches Marble Dinning Table Top Hand Crafted Reception Table Home Furniture",
+          "quantity": "2,00",
+          "unit_price": "4452,00",
+          "net_worth": "8904,00",
+          "vat": "10%",
+          "price": "9 794,40"
+        }
+      ],
+      "checkboxes": {},
+      "signatures": [],
+      "handwritten_notes": []
+    },
+    "baseline_raw": "{\n\"document_type\": \"invoice\",\n\"writing_style\": \"printed\",\n\"title\": \"Invoice\",\n\"fields\": {\n\"invoice_no\": \"17619666\",\n\"date_of_issue\": \"03/09/2020\",\n\"seller_name\": \"Wilkerson Ltd\",\n\"seller_address\": \"49006 Saunders Villages Suite 098\\nNorth Jennifer, TN 83320\",\n\"seller_tax_id\": \"941-97-9699\",\n\"seller_iban\": \"GB40JKGK45011938135603\",\n\"client_name\": \"English-Brown\",\n\"client_address\": \"56684 Tracey Ranch\\nNorth Gabrielle, SC 15965\",\n\"client_tax_id\": \"937-79-7558\"\n},\n\"line_items\": [\n{\n\"name\": \"Used Couch Dark Blue\",\n\"quantity\": \"2,00\",\n\"unit_price\": \"97,00\",\n\"net_worth\": \"194,00\",\n\"vat\": \"10%\",\n\"price\": \"213,40\"\n},\n{\n\"name\": \"Blue Shiny Stone Floral Art\\nDinning Table Top Marble\\nKitchen Table Top 48 Inches\",\n\"quantity\": \"3,00\",\n\"unit_price\": \"3 960,00\",\n\"net_worth\": \"11 880,00\",\n\"vat\": \"10%\",\n\"price\": \"13 068,00\"\n},\n{\n\"name\": \"24\\\" Sale Online Coffee Top\\nTable Marquetry Inlay Floral\\nDesign Christmas Gift\",\n\"quantity\": \"5,00\",\n\"unit_price\": \"1 188,00\",\n\"net_worth\": \"5 940,00\",\n\"vat\": \"10%\",\n\"price\": \"6 534,00\"\n},\n{\n\"name\": \"34\\\"x34\\\" Marble Round Top\\nCoffee Table Elephant Floral\\nInlaid Art Christmas Gifts\",\n\"quantity\": \"3,00\",\n\"unit_price\": \"1 900,00\",\n\"net_worth\": \"5 700,00\",\n\"vat\": \"10%\",\n\"price\": \"6 270,00\"\n},\n{\n\"name\": \"35\\\" Round Marble Coffee Top\\nTable Floral Marquetry Inlay\\nFurniture Decors B430\",\n\"quantity\": \"4,00\",\n\"unit_price\": \"1 259,00\",\n\"net_worth\": \"5 036,00\",\n\"vat\": \"10%\",\n\"price\": \"5 539,60\"\n},\n{\n\"name\": \"54 Inches Marble Dinning Table\\nTop Hand Crafted Reception\\nTable Home Furniture\",\n\"quantity\": \"2,00\",\n\"unit_price\": \"4 452,00\",\n\"net_worth\": \"8 904,00\",\n\"vat\": \"10%\",\n\"price\": \"9 794,40\"\n}\n],\n\"checkboxes\": {},\n\"signatures\": [],\n\"handwritten_notes\": []\n}",
+    "finetuned_raw": "{\"document_type\": \"invoice\", \"writing_style\": \"printed\", \"title\": \"Invoice\", \"fields\": {\"invoice_no\": \"17619666\", \"invoice_date\": \"03/09/2020\", \"seller\": \"Wilkerson Ltd 49006 Saunders Villages Suite 098 North Jeniffin, TN 83320\", \"client\": \"English-Brown 56684 Tracey Ranch North Gabrielle, SC 15965\", \"seller_tax_id\": \"941-97-9699\", \"client_tax_id\": \"937-79-7558\", \"iban\": \"GB40JKGK45011938135603\", \"total_net_worth\": \"$37654,00\", \"total_vat\": \"$3765,40\", \"total_gross_worth\": \"$41419,40\"}, \"line_items\": [{\"name\": \"Used Couch Dark Blue\", \"quantity\": \"2,00\", \"unit_price\": \"97,00\", \"net_worth\": \"194,00\", \"vat\": \"10%\", \"price\": \"213,40\"}, {\"name\": \"Blue Shiny Stone Floral Art Dinning Table Top Marble Kitchen Table Top 48 Inches\", \"quantity\": \"3,00\", \"unit_price\": \"3960,00\", \"net_worth\": \"11880,00\", \"vat\": \"10%\", \"price\": \"13068,00\"}, {\"name\": \"24\\\" Sale Online Coffee Top Table Marquetry Inlay Floral Design Christmas Gift\", \"quantity\": \"5,00\", \"unit_price\": \"1188,00\", \"net_worth\": \"5940,00\", \"vat\": \"10%\", \"price\": \"6534,00\"}, {\"name\": \"34\\\"x34\\\" Marble Round Top Coffee Table Elephant Floral Inlaid Art Christmas Gifts\", \"quantity\": \"3,00\", \"unit_price\": \"1900,00\", \"net_worth\": \"5700,00\", \"vat\": \"10%\", \"price\": \"6270,00\"}, {\"name\": \"35\\\" Round Marble Coffee Top Table Floral Marquetry Inlay Furniture Decors B430\", \"quantity\": \"4,00\", \"unit_price\": \"1259,00\", \"net_worth\": \"5036,00\", \"vat\": \"10%\", \"price\": \"5539,60\"}, {\"name\": \"54 Inches Marble Dinning Table Top Hand Crafted Reception Table Home Furniture\", \"quantity\": \"2,00\", \"unit_price\": \"4452,00\", \"net_worth\": \"8904,00\", \"vat\": \"10%\", \"price\": \"9794,40\"}], \"checkboxes\": {}, \"signatures\": [], \"handwritten_notes\": []}"
+  },
+  {
+    "index": 3,
+    "source": "printed_invoice",
+    "writing_style": "printed",
+    "document_type": "invoice",
+    "baseline_strict_json": true,
+    "finetuned_strict_json": true,
+    "baseline_exact_f1": 0.5806,
+    "finetuned_exact_f1": 1.0,
+    "baseline_soft_f1": 0.5806,
+    "finetuned_soft_f1": 1.0,
+    "gold": {
+      "document_type": "invoice",
+      "writing_style": "printed",
+      "title": "Invoice",
+      "fields": {
+        "invoice_no": "97159829",
+        "invoice_date": "09/18/2015",
+        "seller": "Bradley-Andrade 9879 Elizabeth Common Lake Jonathan, RI 12335",
+        "client": "Castro PLC Unit 9678 Box 9664 DPO AP 69387",
+        "seller_tax_id": "985-73-8194",
+        "client_tax_id": "994-72-1270",
+        "iban": "GB81LZWO32519172531418",
+        "total_net_worth": "$ 889,20",
+        "total_vat": "$ 88,92",
+        "total_gross_worth": "$ 978,12"
+      },
+      "line_items": [
+        {
+          "name": "12\" Marble Lapis Inlay Chess Table Top With 2\" Pieces & 15\" Wooden Stand W537",
+          "quantity": "2,00",
+          "unit_price": "444,60",
+          "net_worth": "889,20",
+          "vat": "10%",
+          "price": "978,12"
+        }
+      ],
+      "checkboxes": {},
+      "signatures": [],
+      "handwritten_notes": []
+    },
+    "baseline_raw": "{\n\"document_type\": \"invoice\",\n\"writing_style\": \"printed\",\n\"title\": null,\n\"fields\": {\n\"invoice_no\": \"97159829\",\n\"date_of_issue\": \"09/18/2015\",\n\"seller_name\": \"Bradley-Andrade\",\n\"seller_address\": \"9879 Elizabeth Common\\nLake Jonathan, RI 12335\",\n\"seller_tax_id\": \"985-73-8194\",\n\"seller_iban\": \"GB81LZWO32519172531418\",\n\"client_name\": \"Castro PLC\",\n\"client_address\": \"Unit 9678 Box 9664\\nDPO AP 69387\",\n\"client_tax_id\": \"994-72-1270\"\n},\n\"line_items\": [\n{\n\"name\": \"12\\\" Marble Lapis Inlay Chess Table Top With 2\\\" Pieces & 15\\\" Wooden Stand W537\",\n\"quantity\": \"2,00\",\n\"unit_price\": \"444,60\",\n\"net_worth\": \"889,20\",\n\"vat\": \"10%\",\n\"price\": \"978,12\"\n}\n],\n\"checkboxes\": {},\n\"signatures\": [],\n\"handwritten_notes\": []\n}",
+    "finetuned_raw": "{\"document_type\": \"invoice\", \"writing_style\": \"printed\", \"title\": \"Invoice\", \"fields\": {\"invoice_no\": \"97159829\", \"invoice_date\": \"09/18/2015\", \"seller\": \"Bradley-Andrade 9879 Elizabeth Common Lake Jonathan, RI 12335\", \"client\": \"Castro PLC Unit 9678 Box 9664 DPO AP 69387\", \"seller_tax_id\": \"985-73-8194\", \"client_tax_id\": \"994-72-1270\", \"iban\": \"GB81LZWO32519172531418\", \"total_net_worth\": \"$ 889,20\", \"total_vat\": \"$ 88,92\", \"total_gross_worth\": \"$ 978,12\"}, \"line_items\": [{\"name\": \"12\\\" Marble Lapis Inlay Chess Table Top With 2\\\" Pieces & 15\\\" Wooden Stand W537\", \"quantity\": \"2,00\", \"unit_price\": \"444,60\", \"net_worth\": \"889,20\", \"vat\": \"10%\", \"price\": \"978,12\"}], \"checkboxes\": {}, \"signatures\": [], \"handwritten_notes\": []}"
+  },
+  {
+    "index": 4,
+    "source": "printed_invoice",
+    "writing_style": "printed",
+    "document_type": "invoice",
+    "baseline_strict_json": true,
+    "finetuned_strict_json": true,
+    "baseline_exact_f1": 0.7463,
+    "finetuned_exact_f1": 0.9118,
+    "baseline_soft_f1": 0.8038,
+    "finetuned_soft_f1": 0.9959,
+    "gold": {
+      "document_type": "invoice",
+      "writing_style": "printed",
+      "title": "Invoice",
+      "fields": {
+        "invoice_no": "54394190",
+        "invoice_date": "02/23/2021",
+        "seller": "Nelson, Bird and Mendoza 48426 John Village Suite 517 Boydstad, ID 55416",
+        "client": "Allen Inc USS Smith FPO AP 40020",
+        "seller_tax_id": "976-76-5964",
+        "client_tax_id": "925-90-1124",
+        "iban": "GB63GDHN20059173458044",
+        "total_net_worth": "$3 359,94",
+        "total_vat": "$ 335,99",
+        "total_gross_worth": "$3695,93"
+      },
+      "line_items": [
+        {
+          "name": "Microsoft Xbox One S 1TB Console System Model 1681 w/ One Controller & Cables",
+          "quantity": "1,00",
+          "unit_price": "219,99",
+          "net_worth": "219,99",
+          "vat": "10%",
+          "price": "241,99"
+        },
+        {
+          "name": "Nintendo 64 N64 Console Complete in Box Mint Beautiful! From Japan!",
+          "quantity": "1,00",
+          "unit_price": "269,99",
+          "net_worth": "269,99",
+          "vat": "10%",
+          "price": "296,99"
+        },
+        {
+          "name": "Pre Order New Sony PlayStation 5 Console Disk Version Ships Fast 11/12 Confirmed",
+          "quantity": "3,00",
+          "unit_price": "850,00",
+          "net_worth": "2550,00",
+          "vat": "10%",
+          "price": "2 805,00"
+        },
+        {
+          "name": "Sony SCPH-30001R PlayStation 2F Fat Console System w/ Network Adapter",
+          "quantity": "4,00",
+          "unit_price": "79,99",
+          "net_worth": "319,96",
+          "vat": "10%",
+          "price": "351,96"
+        }
+      ],
+      "checkboxes": {},
+      "signatures": [],
+      "handwritten_notes": []
+    },
+    "baseline_raw": "{\n\"document_type\": \"invoice\",\n\"writing_style\": \"printed\",\n\"title\": null,\n\"fields\": {\n\"invoice_no\": \"54394190\",\n\"date_of_issue\": \"02/23/2021\",\n\"seller_name\": \"Nelson, Bird and Mendoza\",\n\"seller_address\": \"48426 John Village Suite 517\\nBoydstad, ID 55416\",\n\"seller_tax_id\": \"976-76-5964\",\n\"seller_iban\": \"GB63GDHN20059173458044\",\n\"client_name\": \"Allen Inc\",\n\"client_address\": \"USS Smith\\nFPO AP 40020\",\n\"client_tax_id\": \"925-90-1124\"\n},\n\"line_items\": [\n{\n\"name\": \"Microsoft Xbox One S 1TB Console System Model 1681 w/ One Controller & Cables\",\n\"quantity\": \"1,00\",\n\"unit_price\": \"219,99\",\n\"net_worth\": \"219,99\",\n\"vat\": \"10%\",\n\"price\": \"241,99\"\n},\n{\n\"name\": \"Nintendo 64 N64 Console Complete in Box Mint Beautiful! From Japan!\",\n\"quantity\": \"1,00\",\n\"unit_price\": \"269,99\",\n\"net_worth\": \"269,99\",\n\"vat\": \"10%\",\n\"price\": \"296,99\"\n},\n{\n\"name\": \"Pre Order New Sony PlayStation 5 Console Disk Version Ships Fast 11/12 Confirmed\",\n\"quantity\": \"3,00\",\n\"unit_price\": \"850,00\",\n\"net_worth\": \"2 550,00\",\n\"vat\": \"10%\",\n\"price\": \"2 805,00\"\n},\n{\n\"name\": \"Sony SCPH-30001R PlayStation 2 Fat Console System w/ Network Adapter\",\n\"quantity\": \"4,00\",\n\"unit_price\": \"79,99\",\n\"net_worth\": \"319,96\",\n\"vat\": \"10%\",\n\"price\": \"351,96\"\n}\n],\n\"checkboxes\": {},\n\"signatures\": [],\n\"handwritten_notes\": []\n}",
+    "finetuned_raw": "{\"document_type\": \"invoice\", \"writing_style\": \"printed\", \"title\": \"Invoice\", \"fields\": {\"invoice_no\": \"54394190\", \"invoice_date\": \"02/23/2021\", \"seller\": \"Nelson, Bird and Mendoza 48426 John Village Suite 517 Boydstad, ID 55416\", \"client\": \"Allen Inc USS Smith FPO AP 40020\", \"seller_tax_id\": \"976-76-5964\", \"client_tax_id\": \"925-90-1124\", \"iban\": \"GB63GDHN20059173458044\", \"total_net_worth\": \"$3359,94\", \"total_vat\": \"$335,99\", \"total_gross_worth\": \"$3695,93\"}, \"line_items\": [{\"name\": \"Microsoft Xbox One S 1TB Console System Model 1681 w/ One Controller & Cables\", \"quantity\": \"1,00\", \"unit_price\": \"219,99\", \"net_worth\": \"219,99\", \"vat\": \"10%\", \"price\": \"241,99\"}, {\"name\": \"Nintendo 64 N64 Console Complete in Box Mint Beautiful! From Japan!\", \"quantity\": \"1,00\", \"unit_price\": \"269,99\", \"net_worth\": \"269,99\", \"vat\": \"10%\", \"price\": \"296,99\"}, {\"name\": \"Pre Order New Sony PlayStation 5 Console Disk Version Ships Fast 11/12 Confirmed\", \"quantity\": \"3,00\", \"unit_price\": \"850,00\", \"net_worth\": \"2550,00\", \"vat\": \"10%\", \"price\": \"2805,00\"}, {\"name\": \"Sony SCPH-30001R PlayStation 2 Fat Console System w/ Network Adapter\", \"quantity\": \"4,00\", \"unit_price\": \"79,99\", \"net_worth\": \"319,96\", \"vat\": \"10%\", \"price\": \"351,96\"}], \"checkboxes\": {}, \"signatures\": [], \"handwritten_notes\": []}"
+  },
+  {
+    "index": 5,
+    "source": "printed_receipt",
+    "writing_style": "printed",
+    "document_type": "receipt",
+    "baseline_strict_json": true,
+    "finetuned_strict_json": true,
+    "baseline_exact_f1": 0.25,
+    "finetuned_exact_f1": 1.0,
+    "baseline_soft_f1": 0.6841,
+    "finetuned_soft_f1": 1.0,
+    "gold": {
+      "document_type": "receipt",
+      "writing_style": "printed",
+      "title": "Receipt",
+      "fields": {
+        "total_price": "63,000",
+        "cashprice": "70,000",
+        "changeprice": "7,000"
+      },
+      "line_items": [
+        {
+          "name": "TWIST DONUT",
+          "quantity": "6",
+          "price": "54,000"
+        },
+        {
+          "name": "REDBEAN BREAD",
+          "quantity": "1",
+          "price": "9,000"
+        }
+      ],
+      "checkboxes": {},
+      "signatures": [],
+      "handwritten_notes": []
+    },
+    "baseline_raw": "{\n\"document_type\": \"receipt\",\n\"writing_style\": \"printed\",\n\"title\": null,\n\"fields\": {\n\"TOTAL\": \"63,000\",\n\"CASH\": \"70,000\",\n\"CHANGE\": \"7,000\"\n},\n\"line_items\": [\n{\n\"name\": \"6 TWIST DONUT\",\n\"price\": \"54,000\"\n},\n{\n\"name\": \"1 REDBEAN BREAD\",\n\"price\": \"9,000\"\n}\n],\n\"checkboxes\": {},\n\"signatures\": [],\n\"handwritten_notes\": []\n}",
+    "finetuned_raw": "{\"document_type\": \"receipt\", \"writing_style\": \"printed\", \"title\": \"Receipt\", \"fields\": {\"total_price\": \"63,000\", \"cashprice\": \"70,000\", \"changeprice\": \"7,000\"}, \"line_items\": [{\"name\": \"TWIST DONUT\", \"quantity\": \"6\", \"price\": \"54,000\"}, {\"name\": \"REDBEAN BREAD\", \"quantity\": \"1\", \"price\": \"9,000\"}], \"checkboxes\": {}, \"signatures\": [], \"handwritten_notes\": []}"
+  },
+  {
+    "index": 6,
+    "source": "printed_receipt",
+    "writing_style": "printed",
+    "document_type": "receipt",
+    "baseline_strict_json": true,
+    "finetuned_strict_json": true,
+    "baseline_exact_f1": 0.2667,
+    "finetuned_exact_f1": 0.7143,
+    "baseline_soft_f1": 0.5709,
+    "finetuned_soft_f1": 0.9545,
+    "gold": {
+      "document_type": "receipt",
+      "writing_style": "printed",
+      "title": "Receipt",
+      "fields": {
+        "total_price": "9.500,00",
+        "cashprice": "9.500,00",
+        "menuqty_cnt": "1"
+      },
+      "line_items": [
+        {
+          "name": "CHEESE JOHN",
+          "unit_price": "9.500,00",
+          "quantity": "x1",
+          "price": "9.500,00"
+        }
+      ],
+      "checkboxes": {},
+      "signatures": [],
+      "handwritten_notes": []
+    },
+    "baseline_raw": "{\n\"document_type\": \"receipt\",\n\"writing_style\": \"printed\",\n\"title\": null,\n\"fields\": {\n\"Total Item\": \"1\",\n\"Total\": \"9.500,00\",\n\"Cash\": \"9.500,00\",\n\"Rendered\": \"9.500,00\"\n},\n\"line_items\": [\n{\n\"name\": \"2005-CHEESE JOHN\",\n\"quantity\": \"1\",\n\"unit_price\": \"9.500,00\",\n\"net_worth\": null,\n\"vat\": null,\n\"price\": \"9.500,00\",\n\"discount\": null\n}\n],\n\"checkboxes\": {},\n\"signatures\": [],\n\"handwritten_notes\": []\n}",
+    "finetuned_raw": "{\"document_type\": \"receipt\", \"writing_style\": \"printed\", \"title\": \"Receipt\", \"fields\": {\"total_price\": \"9.500,00\", \"cashprice\": \"9.500,00\", \"menuqty\": \"1\"}, \"line_items\": [{\"name\": \"2005-CHEESE JOHN\", \"unit_price\": \"9.500,00\", \"quantity\": \"x1\", \"price\": \"9.500,00\"}], \"checkboxes\": {}, \"signatures\": [], \"handwritten_notes\": []}"
+  },
+  {
+    "index": 7,
+    "source": "printed_receipt",
+    "writing_style": "printed",
+    "document_type": "receipt",
+    "baseline_strict_json": true,
+    "finetuned_strict_json": true,
+    "baseline_exact_f1": 0.5714,
+    "finetuned_exact_f1": 1.0,
+    "baseline_soft_f1": 0.7264,
+    "finetuned_soft_f1": 1.0,
+    "gold": {
+      "document_type": "receipt",
+      "writing_style": "printed",
+      "title": "Receipt",
+      "fields": {
+        "total_price": "43,000",
+        "cashprice": "50,000",
+        "changeprice": "7,000"
+      },
+      "line_items": [
+        {
+          "name": "TWIST STRAWBERRY DONUT",
+          "quantity": "1",
+          "price": "10,000"
+        },
+        {
+          "name": "TLJ CROQUETTE",
+          "quantity": "1",
+          "price": "17,000"
+        },
+        {
+          "name": "POTATO PEPPER BAGEL",
+          "quantity": "1",
+          "price": "16,000"
+        }
+      ],
+      "checkboxes": {},
+      "signatures": [],
+      "handwritten_notes": []
+    },
+    "baseline_raw": "{\n\"document_type\": \"receipt\",\n\"writing_style\": \"printed\",\n\"title\": \"Tous Les Jours\",\n\"fields\": {\n\"TOTAL\": \"43,000\",\n\"CASH\": \"50,000\",\n\"CHANGE\": \"7,000\"\n},\n\"line_items\": [\n{\n\"name\": \"TWIST STRAWBERRY DONUT\",\n\"quantity\": null,\n\"unit_price\": null,\n\"net_worth\": null,\n\"vat\": null,\n\"price\": \"10,000\",\n\"discount\": null\n},\n{\n\"name\": \"TLJ CROQUETTE\",\n\"quantity\": null,\n\"unit_price\": null,\n\"net_worth\": null,\n\"vat\": null,\n\"price\": \"17,000\",\n\"discount\": null\n},\n{\n\"name\": \"POTATO PEPPER BAGEL\",\n\"quantity\": null,\n\"unit_price\": null,\n\"net_worth\": null,\n\"vat\": null,\n\"price\": \"16,000\",\n\"discount\": null\n}\n],\n\"checkboxes\": {},\n\"signatures\": [],\n\"handwritten_notes\": []\n}",
+    "finetuned_raw": "{\"document_type\": \"receipt\", \"writing_style\": \"printed\", \"title\": \"Receipt\", \"fields\": {\"total_price\": \"43,000\", \"cashprice\": \"50,000\", \"changeprice\": \"7,000\"}, \"line_items\": [{\"name\": \"TWIST STRAWBERRY DONUT\", \"quantity\": \"1\", \"price\": \"10,000\"}, {\"name\": \"TLJ CROQUETTE\", \"quantity\": \"1\", \"price\": \"17,000\"}, {\"name\": \"POTATO PEPPER BAGEL\", \"quantity\": \"1\", \"price\": \"16,000\"}], \"checkboxes\": {}, \"signatures\": [], \"handwritten_notes\": []}"
+  },
+  {
+    "index": 8,
+    "source": "printed_receipt",
+    "writing_style": "printed",
+    "document_type": "receipt",
+    "baseline_strict_json": true,
+    "finetuned_strict_json": true,
+    "baseline_exact_f1": 0.6316,
+    "finetuned_exact_f1": 0.8889,
+    "baseline_soft_f1": 0.6958,
+    "finetuned_soft_f1": 0.991,
+    "gold": {
+      "document_type": "receipt",
+      "writing_style": "printed",
+      "title": "Receipt",
+      "fields": {
+        "total_price": "21.000",
+        "cashprice": "30.000",
+        "changeprice": "9.000"
+      },
+      "line_items": [
+        {
+          "name": "BAKSO BNGKS",
+          "quantity": "1",
+          "price": "15.000"
+        },
+        {
+          "name": "GORENGAN",
+          "quantity": "6",
+          "price": "6.000"
+        }
+      ],
+      "checkboxes": {},
+      "signatures": [],
+      "handwritten_notes": []
+    },
+    "baseline_raw": "{\n\"document_type\": \"receipt\",\n\"writing_style\": \"printed\",\n\"title\": null,\n\"fields\": {\n\"receipt_number\": \"No. 123\",\n\"date\": \"09-04-2019\",\n\"total_cash\": \"30,000\",\n\"total_cg\": \"9,000\"\n},\n\"line_items\": [\n{\n\"name\": \"BAKSO BNGKS\",\n\"quantity\": 1,\n\"price\": \"15,000\"\n},\n{\n\"name\": \"GORENGAN\",\n\"quantity\": 6,\n\"price\": \"6,000\"\n}\n],\n\"checkboxes\": {},\n\"signatures\": [],\n\"handwritten_notes\": []\n}",
+    "finetuned_raw": "{\"document_type\": \"receipt\", \"writing_style\": \"printed\", \"title\": \"Receipt\", \"fields\": {\"subtotal_price\": \"21,000\", \"cashprice\": \"30,000\", \"changeprice\": \"9,000\"}, \"line_items\": [{\"name\": \"BAKSO BNGKS\", \"quantity\": \"1\", \"price\": \"15,000\"}, {\"name\": \"GORENGAN\", \"quantity\": \"6\", \"price\": \"6,000\"}], \"checkboxes\": {}, \"signatures\": [], \"handwritten_notes\": []}"
+  },
+  {
+    "index": 9,
+    "source": "printed_receipt",
+    "writing_style": "printed",
+    "document_type": "receipt",
+    "baseline_strict_json": true,
+    "finetuned_strict_json": true,
+    "baseline_exact_f1": 0.3333,
+    "finetuned_exact_f1": 0.6154,
+    "baseline_soft_f1": 0.4333,
+    "finetuned_soft_f1": 0.7294,
+    "gold": {
+      "document_type": "receipt",
+      "writing_style": "printed",
+      "title": "Receipt",
+      "fields": {
+        "subtotal_price": "36000",
+        "cashprice": "50000",
+        "changeprice": "14000"
+      },
+      "line_items": [
+        {
+          "name": "Bumbu Kaldu Ayam 1",
+          "unit_price": "36000",
+          "price": "36000"
+        }
+      ],
+      "checkboxes": {},
+      "signatures": [],
+      "handwritten_notes": []
+    },
+    "baseline_raw": "{\n\"document_type\": \"receipt\",\n\"writing_style\": \"printed\",\n\"title\": null,\n\"fields\": {\n\"Sub Total\": \"36000\",\n\"Discount (0 %)\": \"0\",\n\"Tunai\": \"50000\",\n\"Kembalian\": \"14000\"\n},\n\"line_items\": [\n{\n\"name\": \"Bumbu Kaldu Ayam 1\",\n\"price\": \"36000\"\n}\n],\n\"checkboxes\": {},\n\"signatures\": [],\n\"handwritten_notes\": []\n}",
+    "finetuned_raw": "{\"document_type\": \"receipt\", \"writing_style\": \"printed\", \"title\": \"Receipt\", \"fields\": {\"subtotal_price\": \"36000\", \"discount_price\": \"0%\", \"cashprice\": \"50000\", \"changeprice\": \"14000\"}, \"line_items\": [{\"name\": \"Bumbu Kaldu Ayam\", \"quantity\": \"1\", \"price\": \"36000\"}], \"checkboxes\": {}, \"signatures\": [], \"handwritten_notes\": []}"
+  },
+  {
+    "index": 10,
+    "source": "handwritten_form",
+    "writing_style": "handwritten",
+    "document_type": "bank_details_form",
+    "baseline_strict_json": true,
+    "finetuned_strict_json": true,
+    "baseline_exact_f1": 0.8667,
+    "finetuned_exact_f1": 0.9375,
+    "baseline_soft_f1": 0.925,
+    "finetuned_soft_f1": 0.9922,
+    "gold": {
+      "document_type": "bank_details_form",
+      "writing_style": "handwritten",
+      "title": "Bank Details Form",
+      "fields": {
+        "Supplier Name": "Bluefield Print & Media Ltd",
+        "Supplier ID": "V990946",
+        "Registered Address": "468 Elm Street, Dubai, UAE",
+        "Contact Person": "Ethan Sharma",
+        "Contact Email": "ethan.sharma20@mail.example.org",
+        "Contact Phone": "+971 692 396 6506",
+        "Tax ID": "AE015037682",
+        "Bank Name": "Meridian Commerce Bank Pte. Ltd.",
+        "Account Holder": "Bluefield Print & Media Ltd",
+        "Account Number": "3877274400",
+        "Routing / Sort Code": "67-54-31",
+        "IBAN": "DE84 8536 5682 1281 3409 78",
+        "SWIFT / BIC": "XAFZXXWT"
+      },
+      "line_items": [],
+      "checkboxes": {
+        "Preferred Payment Method": [
+          "ACH"
+        ]
+      },
+      "signatures": [
+        "Ethan Sharma"
+      ],
+      "handwritten_notes": [
+        "verified ID"
+      ]
+    },
+    "baseline_raw": "{\n\"document_type\": \"supplier_payment_details\",\n\"writing_style\": \"printed\",\n\"title\": \"Supplier Payment Details\",\n\"fields\": {\n\"Supplier Name\": \"Bluefield Print & Media Ltd\",\n\"Supplier ID\": \"V990946\",\n\"Registered Address\": \"468 Elm Street, Dubai, UAE\",\n\"Contact Person\": \"Ethan Sharma\",\n\"Contact Phone\": \"+971 692 396 6506\",\n\"Contact Email\": \"ethan.sharma20@mail.example.org\",\n\"Tax ID\": \"AE015037682\",\n\"Bank Name\": \"Meridian Commerce Bank Pte. Ltd.\",\n\"Account Number\": \"3877274400\",\n\"Routing / Sort Code\": \"67-54-31\",\n\"IBAN\": \"DE84 8536 5682 1281 3409 78\",\n\"SWIFT / BIC\": \"XAFBXXWT\"\n},\n\"line_items\": [],\n\"checkboxes\": {\n\"Preferred Payment Method\": [\n\"ACH\"\n]\n},\n\"signatures\": [\n\"Ethan Sharma\"\n],\n\"handwritten_notes\": []\n}",
+    "finetuned_raw": "{\"document_type\": \"bank_details_form\", \"writing_style\": \"handwritten\", \"title\": \"Bank Details Form\", \"fields\": {\"Supplier Name\": \"Bluefield Print & Media Ltd\", \"Supplier ID\": \"V990946\", \"Registered Address\": \"468 Elm Street, Dubai, UAE\", \"Contact Person\": \"Ethan Sharma\", \"Contact Email\": \"ethan.sharma20@mail.example.org\", \"Contact Phone\": \"+971 692 396 6506\", \"Tax ID\": \"AE015037682\", \"Bank Name\": \"Meridian Commerce Bank Pte. Ltd.\", \"Account Holder\": \"Bluefield Print & Media Ltd\", \"Account Number\": \"3877274400\", \"Routing / Sort Code\": \"67-54-31\", \"IBAN\": \"DE84 8536 5682 1281 3409 78\", \"SWIFT / BIC\": \"XAF3XXWT\"}, \"line_items\": [], \"checkboxes\": {\"Preferred Payment Method\": [\"ACH\"]}, \"signatures\": [\"Ethan Sharma\"], \"handwritten_notes\": [\"verified ID\"]}"
+  },
+  {
+    "index": 11,
+    "source": "handwritten_form",
+    "writing_style": "handwritten",
+    "document_type": "claim_form",
+    "baseline_strict_json": true,
+    "finetuned_strict_json": true,
+    "baseline_exact_f1": 0.6111,
+    "finetuned_exact_f1": 1.0,
+    "baseline_soft_f1": 0.6111,
+    "finetuned_soft_f1": 1.0,
+    "gold": {
+      "document_type": "claim_form",
+      "writing_style": "handwritten",
+      "title": "Explanation of Benefits (EOB) / Claim Form",
+      "fields": {
+        "Claim No.": "CLM-675433607",
+        "Received": "Jul 8, 2025",
+        "Claimant Name": "Zara Kapoor",
+        "Policy Number": "POL-57518976",
+        "Date of Birth": "Mar 5, 1998",
+        "Phone": "+65 741 802 1620",
+        "Email": "zara.kapoor83@mail.example.org",
+        "Address": "4417 Commerce St, Singapore 018989, Singapore",
+        "Date of Service": "May 30, 2025",
+        "Provider": "Ironleaf Laboratories Pte. Ltd.",
+        "Diagnosis Code": "F10.4",
+        "Amount Claimed": "S$3,516.20"
+      },
+      "line_items": [],
+      "checkboxes": {
+        "Claim Type": [
+          "Inpatient"
+        ]
+      },
+      "signatures": [
+        "Zara Kapoor"
+      ],
+      "handwritten_notes": [
+        "see attached",
+        "verified ID"
+      ]
+    },
+    "baseline_raw": "{\n\"document_type\": \"scanned_form\",\n\"writing_style\": \"printed\",\n\"title\": \"INSURANCE CLAIM FORM\",\n\"fields\": {\n\"Claim No.\": \"CLM-675433607\",\n\"Received\": \"Jul 8, 2025\",\n\"Policyholder Name\": \"Zara Kapoor\",\n\"Policy Number\": \"POL-57518976\",\n\"Date of Birth\": \"Mar 5, 1998\",\n\"Phone\": \"+65 741 802 1620\",\n\"Email\": \"zara.kapoor83@mail.example.org\",\n\"Address\": \"4417 Commerce St, Singapore 018989, Singapore\",\n\"Claim Type\": \"Inpatient\",\n\"Claim Details Date of Service\": \"May 30, 2025\",\n\"Claim Details Provider\": \"Kronleaf Laboratories Pte. Ltd.\",\n\"Claim Details Diagnosis Code\": \"F10.4\",\n\"Claim Details Amount Claimed\": \"$3,516.20\"\n},\n\"line_items\": [],\n\"checkboxes\": {\n\"Claim Type\": [\n\"Outpatient\",\n\"Inpatient\",\n\"Dental\",\n\"Pharmacy\"\n]\n},\n\"signatures\": [\n\"Zara Kapoor\"\n],\n\"handwritten_notes\": [\n\"verified ID\",\n\"see attached\"\n]\n}",
+    "finetuned_raw": "{\"document_type\": \"claim_form\", \"writing_style\": \"handwritten\", \"title\": \"Claim Form\", \"fields\": {\"Claim No.\": \"CLM-675433607\", \"Received\": \"Jul 8, 2025\", \"Claimant Name\": \"Zara Kapoor\", \"Policy Number\": \"POL-57518976\", \"Date of Birth\": \"Mar 5, 1998\", \"Phone\": \"+65 741 802 1620\", \"Email\": \"zara.kapoor83@mail.example.org\", \"Address\": \"4417 Commerce St, Singapore 018989, Singapore\", \"Date of Service\": \"May 30, 2025\", \"Provider\": \"Ironleaf Laboratories Pte. Ltd.\", \"Diagnosis Code\": \"F10.4\", \"Amount Claimed\": \"S$3,516.20\"}, \"line_items\": [], \"checkboxes\": {\"Claim Type\": [\"Inpatient\"]}, \"signatures\": [\"Zara Kapoor\"], \"handwritten_notes\": [\"verified ID\", \"see attached\"]}"
+  },
+  {
+    "index": 12,
+    "source": "handwritten_form",
+    "writing_style": "handwritten",
+    "document_type": "credit_application",
+    "baseline_strict_json": true,
+    "finetuned_strict_json": true,
+    "baseline_exact_f1": 0.6667,
+    "finetuned_exact_f1": 0.963,
+    "baseline_soft_f1": 0.6667,
+    "finetuned_soft_f1": 0.963,
+    "gold": {
+      "document_type": "credit_application",
+      "writing_style": "handwritten",
+      "title": "Credit Application Form",
+      "fields": {
+        "Legal Business Name": "Valemont Hospitality PLC",
+        "Trading As": "Valemont Hospitality",
+        "Business Address": "9119 Maple Ave, Lyon 69002, France",
+        "Years in Business": "20",
+        "Tax ID": "FR970053178",
+        "Credit Limit Requested": "100.000,00 €",
+        "Name": "Marcus Johnson",
+        "Title": "Director",
+        "Home Address": "7739 Commerce St, Lyon 69002, France",
+        "ID Number": "EC2823252",
+        "Phone": "+33 555 379 1504"
+      },
+      "line_items": [],
+      "checkboxes": {
+        "Entity Type": [
+          "Partnership"
+        ]
+      },
+      "signatures": [
+        "Marcus Johnson"
+      ],
+      "handwritten_notes": [
+        "missing page 2"
+      ]
+    },
+    "baseline_raw": "{\n\"document_type\": \"kyc_form\",\n\"writing_style\": \"printed\",\n\"title\": \"CREDIT APPLICATION\",\n\"fields\": {\n\"Legal Business Name\": \"Valemont Hospitality PLC\",\n\"Trading As\": \"Valemont Hospitality\",\n\"Business Address\": \"9119 Maple Ave, Lyon 69002, France\",\n\"Tax ID\": \"FR970053178\",\n\"Years in Business\": \"20\",\n\"Credit Limit Requested\": \"100,000.00 €\",\n\"Entity Type\": \"Corporation\",\n\"Principal / Guarantor Name\": \"Marcus Johnson\",\n\"Principal / Guarantor Title\": \"Director\",\n\"Home Address\": \"7739 Commerce St, Lyon 69002, France\",\n\"ID Number\": \"EC2823252\",\n\"Phone\": \"+33 555 379 1504\",\n\"Company (Trade Reference 1)\": \"Driftwood Textiles Co.\",\n\"Terms (Trade Reference 1)\": \"Net 30\",\n\"Company (Trade Reference 2)\": \"Pinecrest Office Solutions LLP\",\n\"Terms (Trade Reference 2)\": \"Net 60\"\n},\n\"line_items\": [],\n\"checkboxes\": {\n\"Entity Type\": [\n\"Corporation\",\n\"LLC\",\n\"Partnership\",\n\"Sole proprietor\"\n]\n},\n\"signatures\": [\n\"Marcus Johnson\"\n],\n\"handwritten_notes\": [\n\"missing page 2\"\n]\n}",
+    "finetuned_raw": "{\"document_type\": \"credit_application\", \"writing_style\": \"handwritten\", \"title\": \"Credit Application Form\", \"fields\": {\"Legal Business Name\": \"Valemont Hospitality PLC\", \"Trading As\": \"Valemont Hospitality\", \"Business Address\": \"9119 Maple Ave, Lyon 69002, France\", \"Years in Business\": \"20\", \"Credit Limit Requested\": \"100,000,00 €\", \"Name\": \"Marcus Johnson\", \"Title\": \"Director\", \"Home Address\": \"7739 Commerce St, Lyon 69002, France\", \"ID Number\": \"EC2823252\", \"Phone\": \"+33 555 379 1504\"}, \"line_items\": [], \"checkboxes\": {\"Entity Type\": [\"Partnership\"]}, \"signatures\": [\"Marcus Johnson\"], \"handwritten_notes\": [\"missing page 2\"]}"
+  },
+  {
+    "index": 13,
+    "source": "handwritten_form",
+    "writing_style": "handwritten",
+    "document_type": "delivery_note",
+    "baseline_strict_json": true,
+    "finetuned_strict_json": true,
+    "baseline_exact_f1": 0.2581,
+    "finetuned_exact_f1": 1.0,
+    "baseline_soft_f1": 0.2581,
+    "finetuned_soft_f1": 1.0,
+    "gold": {
+      "document_type": "delivery_note",
+      "writing_style": "handwritten",
+      "title": "Delivery Note / Challan",
+      "fields": {
+        "Delivery Note No.": "DN-85160",
+        "Issue Date": "8 March 2025",
+        "Customer PO": "PO-345002",
+        "Name": "Zenith Logistics GmbH",
+        "Address": "1139 Riverside Dr, Calgary, AB T2P 8A2, Canada"
+      },
+      "line_items": [],
+      "checkboxes": {},
+      "signatures": [
+        "Lucas Rossi"
+      ],
+      "handwritten_notes": []
+    },
+    "baseline_raw": "{\n\"document_type\": \"delivery_challan\",\n\"writing_style\": \"printed\",\n\"title\": \"Delivery Challan\",\n\"fields\": {\n\"Company Name\": \"Brightwater Electrical Corp.\",\n\"Company Address\": \"2271 Mill Road, Toronto, ON M5V 8C4, Canada\",\n\"Phone\": \"+1 (366) 555-0148\",\n\"Email\": \"orders@brightwaterele.example.com\",\n\"Delivery Note No.\": \"DN-85160\",\n\"Issue Date\": \"8 March 2025\",\n\"Customer PO\": \"PO-345002\",\n\"Deliver To Name\": \"Zenith Logistics GmbH\",\n\"Deliver To Address\": \"1139 Riverside Dr, Calgary, AB T2P 8A2, Canada\"\n},\n\"line_items\": [\n{\n\"name\": \"SV-2500\",\n\"quantity\": \"7\",\n\"price\": null,\n\"delivered_quantity\": \"7\"\n},\n{\n\"name\": \"BR-8704\",\n\"quantity\": \"46\",\n\"price\": null,\n\"delivered_quantity\": \"46\"\n},\n{\n\"name\": \"TL-0410\",\n\"quantity\": \"116\",\n\"price\": null,\n\"delivered_quantity\": \"115\"\n},\n{\n\"name\": \"SV-4954\",\n\"quantity\": \"5\",\n\"price\": null,\n\"delivered_quantity\": \"5\"\n},\n{\n\"name\": \"BX-1174\",\n\"quantity\": \"29\",\n\"price\": null,\n\"delivered_quantity\": \"29\"\n}\n],\n\"checkboxes\": {},\n\"signatures\": [\n\"Lucas Rossi\"\n],\n\"handwritten_notes\": []\n}",
+    "finetuned_raw": "{\"document_type\": \"delivery_note\", \"writing_style\": \"handwritten\", \"title\": \"Delivery Challan\", \"fields\": {\"Delivery Note No.\": \"DN-85160\", \"Issue Date\": \"8 March 2025\", \"Customer PO\": \"PO-345002\", \"Name\": \"Zenith Logistics GmbH\", \"Address\": \"1139 Riverside Dr, Calgary, AB T2P 8A2, Canada\"}, \"line_items\": [], \"checkboxes\": {}, \"signatures\": [\"Lucas Rossi\"], \"handwritten_notes\": []}"
+  },
+  {
+    "index": 14,
+    "source": "handwritten_form",
+    "writing_style": "handwritten",
+    "document_type": "expense_report",
+    "baseline_strict_json": true,
+    "finetuned_strict_json": true,
+    "baseline_exact_f1": 0.28,
+    "finetuned_exact_f1": 1.0,
+    "baseline_soft_f1": 0.28,
+    "finetuned_soft_f1": 1.0,
+    "gold": {
+      "document_type": "expense_report",
+      "writing_style": "handwritten",
+      "title": "Expense Report",
+      "fields": {
+        "Employee Name": "James Smith",
+        "Employee ID": "E32133",
+        "Department": "Finance",
+        "Report Date": "14 February 2025",
+        "Cost Center": "CC-4514",
+        "Total Claimed": "A$1,060.60"
+      },
+      "line_items": [],
+      "checkboxes": {},
+      "signatures": [
+        "James Smith",
+        "Sofia Sharma"
+      ],
+      "handwritten_notes": [
+        "urgent!"
+      ]
+    },
+    "baseline_raw": "{\n\"document_type\": \"expense_report\",\n\"writing_style\": \"printed\",\n\"title\": \"EXPENSE REPORT\",\n\"fields\": {\n\"Company Name\": \"Tidewater Hospitality Pvt. Ltd.\",\n\"Employee Name\": \"James Smith\",\n\"Employee ID\": \"E32133\",\n\"Department\": \"Finance\",\n\"Report Date\": \"14 February 2025\",\n\"Cost Center\": \"CC-4514\",\n\"Urgency\": \"urgent!\"\n},\n\"line_items\": [\n{\n\"Date\": \"6 February 2025\",\n\"Category\": \"Hotel\",\n\"Purpose\": \"Team offsite\",\n\"Amount\": \"A$267.06\"\n},\n{\n\"Date\": \"7 February 2025\",\n\"Category\": \"Hotel\",\n\"Purpose\": \"Customer visit\",\n\"Amount\": \"A$297.32\"\n},\n{\n\"Date\": \"8 February 2025\",\n\"Category\": \"Meals\",\n\"Purpose\": \"Trade show\",\n\"Amount\": \"A$32.44\"\n},\n{\n\"Date\": \"9 February 2025\",\n\"Category\": \"Mileage\",\n\"Purpose\": \"Training\",\n\"Amount\": \"A$134.77\"\n},\n{\n\"Date\": \"10 February 2025\",\n\"Category\": \"Mileage\",\n\"Purpose\": \"Customer visit\",\n\"Amount\": \"A$33.04\"\n},\n{\n\"Date\": \"11 February 2025\",\n\"Category\": \"Meals\",\n\"Purpose\": \"Team offsite\",\n\"Amount\": \"A$67.68\"\n},\n{\n\"Date\": \"12 February 2025\",\n\"Category\": \"Meals\",\n\"Purpose\": \"Customer visit\",\n\"Amount\": \"A$28.61\"\n},\n{\n\"Date\": \"13 February 2025\",\n\"Category\": \"Client entertainment\",\n\"Purpose\": \"Training\",\n\"Amount\": \"A$199.68\"\n}\n],\n\"checkboxes\": {},\n\"signatures\": [\n\"James Smith\",\n\"Sofia Sharma\"\n],\n\"handwritten_notes\": []\n}",
+    "finetuned_raw": "{\"document_type\": \"expense_report\", \"writing_style\": \"handwritten\", \"title\": \"Expense Report\", \"fields\": {\"Employee Name\": \"James Smith\", \"Employee ID\": \"E32133\", \"Department\": \"Finance\", \"Report Date\": \"14 February 2025\", \"Cost Center\": \"CC-4514\", \"Total Claimed\": \"A$1,060.60\"}, \"line_items\": [], \"checkboxes\": {}, \"signatures\": [\"James Smith\", \"Sofia Sharma\"], \"handwritten_notes\": [\"urgent!\"]}"
+  },
+  {
+    "index": 15,
+    "source": "iam_handwritten_note",
+    "writing_style": "handwritten",
+    "document_type": "handwritten_note",
+    "baseline_strict_json": true,
+    "finetuned_strict_json": true,
+    "baseline_exact_f1": 0.0,
+    "finetuned_exact_f1": 1.0,
+    "baseline_soft_f1": 0.0,
+    "finetuned_soft_f1": 1.0,
+    "gold": {
+      "document_type": "handwritten_note",
+      "writing_style": "handwritten",
+      "title": null,
+      "fields": {},
+      "line_items": [],
+      "checkboxes": {},
+      "signatures": [],
+      "handwritten_notes": [
+        "assuredness \" Bella Bella Marie \" ( Parlophone ), a lively song that changes tempo mid-way.",
+        "I don't think he will storm the charts with this one, but it's a good start.",
+        "CHRIS CHARLES, 39, who lives in Stockton-on-Tees, is an accountant."
+      ]
+    },
+    "baseline_raw": "{\n\"document_type\": \"handwritten_note\",\n\"writing_style\": \"handwritten\",\n\"title\": null,\n\"fields\": {\n\"song_title\": \"Bella Bella Marie\",\n\"artist\": \"Parlophone\",\n\"comment_on_song\": \"a lively song that changes tempo mid-way.\",\n\"chart_potential\": \"I don't think he will storm the charts with this one, but it's a good start.\",\n\"person_name\": \"CHRIS CHARLES\",\n\"age\": \"39\",\n\"location\": \"Stockton-on-Tees\",\n\"occupation\": \"accountant\"\n},\n\"line_items\": [],\n\"checkboxes\": {},\n\"signatures\": [],\n\"handwritten_notes\": []\n}",
+    "finetuned_raw": "{\"document_type\": \"handwritten_note\", \"writing_style\": \"handwritten\", \"title\": null, \"fields\": {}, \"line_items\": [], \"checkboxes\": {}, \"signatures\": [], \"handwritten_notes\": [\"assuredness \\\"Bella Bella Marie\\\" (Parlophone), a lively song that changes tempo mid-way.\", \"I don't think he will storm the charts with this one, but it's a good start.\", \"CHRIS CHARLES, 39, who lives in Stockton-on-Tees, is an accountant.\"]}"
+  },
+  {
+    "index": 16,
+    "source": "iam_handwritten_note",
+    "writing_style": "handwritten",
+    "document_type": "handwritten_note",
+    "baseline_strict_json": true,
+    "finetuned_strict_json": false,
+    "baseline_exact_f1": 0.0,
+    "finetuned_exact_f1": 0.0,
+    "baseline_soft_f1": 0.3363,
+    "finetuned_soft_f1": 0.0,
+    "gold": {
+      "document_type": "handwritten_note",
+      "writing_style": "handwritten",
+      "title": null,
+      "fields": {},
+      "line_items": [],
+      "checkboxes": {},
+      "signatures": [],
+      "handwritten_notes": [
+        "Become a success with a disc and hey presto! You're a star.... Rolly sings with",
+        "Tolch, as he is known in Tin Pan Alley, likes songs with a month in the title. He wrote",
+        "\" My September Love, \" the big David Whitfield hit of 1956.",
+        "He is also a director of a couple of garages. And he finds time as well to be a lyric",
+        "writer. He writes with Tolchard Evans, composer of \" Lady of Spain \" and other big hits."
+      ]
+    },
+    "baseline_raw": "{\n\"document_type\": \"handwritten_note\",\n\"writing_style\": \"handwritten\",\n\"title\": null,\n\"fields\": {},\n\"line_items\": [],\n\"checkboxes\": {},\n\"signatures\": [],\n\"handwritten_notes\": [\n\"Become a success with a dise and hey presto! You're a star... Rolly sings with Tolch, as he is unknown in Tin Pan Alley, lives songs with a month in the title. He wrote \\\"My September love\\\", the big David Whitfield hit of 1956.\",\n\"He is also a director of a couple of garages. And he finds time as well to be a lyric writer. He writes with Tolchard Evans, composer of \\\"Lady of Spain\\\" and other big hits.\"\n]\n}",
+    "finetuned_raw": "{\"document_type\": \"handwritten_note\", \"writing_style\": \"handwritten\", \"title\": null, \"fields\": {}, \"line_items\": [], \"checkboxes\": {}, \"signatures\": [], \"handwritten_notes\": [\"Become a success with a dise and hey presto! You're a star... Rolly sings with\", \"Tolch, as he is unknown in Tin Pan Alley, lives songs with a month in the title. He wrote\", \"My September love\", the big David Whitfield hit of 1956.\", \"He is also a director of a couple of garages. And he finds time as well to be a lyric\", \"writer. He writes with Tolchard Evans, composer of \\\"Lady of Spain\\\" and other big hits.\"]}"
+  },
+  {
+    "index": 17,
+    "source": "iam_handwritten_note",
+    "writing_style": "handwritten",
+    "document_type": "handwritten_note",
+    "baseline_strict_json": true,
+    "finetuned_strict_json": true,
+    "baseline_exact_f1": 0.0,
+    "finetuned_exact_f1": 0.6667,
+    "baseline_soft_f1": 0.2699,
+    "finetuned_soft_f1": 0.9933,
+    "gold": {
+      "document_type": "handwritten_note",
+      "writing_style": "handwritten",
+      "title": null,
+      "fields": {},
+      "line_items": [],
+      "checkboxes": {},
+      "signatures": [],
+      "handwritten_notes": [
+        "The numbers include \" Scotland the Brave, \" \" Men of Harlech, \"",
+        "Fay Compton stars in \" No Hiding Place \" (I T V, 9.35 p.m. ).",
+        "She plays the possessive mother of a man whose hobby revolves"
+      ]
+    },
+    "baseline_raw": "{\n\"document_type\": \"handwritten_note\",\n\"writing_style\": \"handwritten\",\n\"title\": null,\n\"fields\": {},\n\"line_items\": [],\n\"checkboxes\": {},\n\"signatures\": [],\n\"handwritten_notes\": [\n\"The numbers include \\\"Scotland the Brave,\\\" \\\"Men of Harlech,\\\" fay Compton stars in \\\"No Hiding Place\\\" (ITV, 9.35 p.m.). She plays the possessive mother of a man whose hobby revolves\"\n]\n}",
+    "finetuned_raw": "{\"document_type\": \"handwritten_note\", \"writing_style\": \"handwritten\", \"title\": null, \"fields\": {}, \"line_items\": [], \"checkboxes\": {}, \"signatures\": [], \"handwritten_notes\": [\"The numbers include \\\"Scotland the Brave\\\", \\\"Men of Harlech\\\",\", \"Fay Compton stars in \\\"No Hiding Place\\\" (ITV, 9.35 p.m.).\", \"She plays the possessive mother of a man whose hobby revolves\"]}"
+  },
+  {
+    "index": 18,
+    "source": "iam_handwritten_note",
+    "writing_style": "handwritten",
+    "document_type": "handwritten_note",
+    "baseline_strict_json": true,
+    "finetuned_strict_json": true,
+    "baseline_exact_f1": 0.6667,
+    "finetuned_exact_f1": 0.6667,
+    "baseline_soft_f1": 0.9333,
+    "finetuned_soft_f1": 0.9206,
+    "gold": {
+      "document_type": "handwritten_note",
+      "writing_style": "handwritten",
+      "title": null,
+      "fields": {},
+      "line_items": [],
+      "checkboxes": {},
+      "signatures": [],
+      "handwritten_notes": [
+        "round a doll's house.",
+        "THREE people will be hypnotised in tonight's \" Lifeline \"",
+        "( B B C, 10.15 )."
+      ]
+    },
+    "baseline_raw": "{\n\"document_type\": \"handwritten_note\",\n\"writing_style\": \"handwritten\",\n\"title\": null,\n\"fields\": {},\n\"line_items\": [],\n\"checkboxes\": {},\n\"signatures\": [],\n\"handwritten_notes\": [\n\"round a doll's house.\",\n\"THREE people will be hypnotised in tonight's \\\"Lifeline\\\"\",\n\"(BBE, 10.15).\"\n]\n}",
+    "finetuned_raw": "{\"document_type\": \"handwritten_note\", \"writing_style\": \"handwritten\", \"title\": null, \"fields\": {}, \"line_items\": [], \"checkboxes\": {}, \"signatures\": [], \"handwritten_notes\": [\"round a doll's house.\", \"THREE people will be hypnotised in tonight's \\\" Lifeline \\\"\", \"(BB E, 10. 15 ) .\"]}"
+  },
+  {
+    "index": 19,
+    "source": "iam_handwritten_note",
+    "writing_style": "handwritten",
+    "document_type": "handwritten_note",
+    "baseline_strict_json": true,
+    "finetuned_strict_json": true,
+    "baseline_exact_f1": 0.75,
+    "finetuned_exact_f1": 0.75,
+    "baseline_soft_f1": 0.9667,
+    "finetuned_soft_f1": 0.9698,
+    "gold": {
+      "document_type": "handwritten_note",
+      "writing_style": "handwritten",
+      "title": null,
+      "fields": {},
+      "line_items": [],
+      "checkboxes": {},
+      "signatures": [],
+      "handwritten_notes": [
+        "\" McNamara's Band, \" \" Greensleeves \" and \" English Rose. \"",
+        "of Rhodesia and Nyasaland ( 10.30 p.m. ).",
+        "They will be asked to comment on the design of everyday articles",
+        "playwright Arnold Wesker. \" Instead, Muggeridge's appointment"
+      ]
+    },
+    "baseline_raw": "{\n\"document_type\": \"handwritten_note\",\n\"writing_style\": \"handwritten\",\n\"title\": null,\n\"fields\": {},\n\"line_items\": [],\n\"checkboxes\": {},\n\"signatures\": [],\n\"handwritten_notes\": [\n\"\\\"Me Namara's bay,\\\" \\\"breeysleeves\\\" and \\\"English hose.\\\"\",\n\"of Rhodesia and Nyasaland (10.30 p.m.).\",\n\"They will be asked to comment on the design of everyday articles\",\n\"playwright Arnold Wesker.\\\" Instead, Muggeridge's appointment\"\n]\n}",
+    "finetuned_raw": "{\"document_type\": \"handwritten_note\", \"writing_style\": \"handwritten\", \"title\": null, \"fields\": {}, \"line_items\": [], \"checkboxes\": {}, \"signatures\": [], \"handwritten_notes\": [\"\\\" Me Namara's bayd,\\\" \\\" breeysleeves \\\" and \\\" English hose. \\\"\", \"of Rhodesia and Nyasaland ( 10. 30 p. m. ).\", \"They will be asked to comment on the design of everyday articles\", \"playwright Arnold Wesker. \\\" Instead, Muggeridge's appointment\"]}"
+  },
+  {
+    "index": 20,
+    "source": "mixed_scanned_form",
+    "writing_style": "mixed",
+    "document_type": "scanned_form",
+    "baseline_strict_json": true,
+    "finetuned_strict_json": true,
+    "baseline_exact_f1": 0.0,
+    "finetuned_exact_f1": 0.0,
+    "baseline_soft_f1": 0.0,
+    "finetuned_soft_f1": 0.0,
+    "gold": {
+      "document_type": "scanned_form",
+      "writing_style": "mixed",
+      "title": "DIRECT ACCOUNT STATUS REPORT",
+      "fields": {
+        "BRAND": "STYLE LIGHT 100'S | STYLE LIGHT MENTHOL 100'S | STYLE LIGHT BOX 100'S | STYLE MEN. LIGHT BOX 100'S | STYLE SLIM LIGHT 100's | STYLE SLIM MEN. LT. 100's",
+        "NOTE": "REPORT STYLE INVENTORY ONLY. SUBMIT REPORT ONLY IF STYLE IS STILL ON HAND IN THIS ACCOUNT.",
+        "CC": "REGIONAL SALES MANAGER, ALL DIVISIONS SERVICED BY THIS ACCOUNT."
+      },
+      "line_items": [],
+      "checkboxes": {},
+      "signatures": [],
+      "handwritten_notes": []
+    },
+    "baseline_raw": "{\n\"document_type\": \"scanned_form\",\n\"writing_style\": \"printed\",\n\"title\": \"DIRECT ACCOUNT STATUS REPORT\",\n\"fields\": {\n\"DIVISION\": \"\",\n\"DATES\": \"\",\n\"ACCOUNT\": \"\",\n\"INVENTORY FOR\": \"{STATE}\"\n},\n\"line_items\": [\n{\n\"name\": \"STYLE LIGHT 100'S\",\n\"quantity\": \"\",\n\"unit_price\": \"\",\n\"net_worth\": \"\",\n\"vat\": \"\",\n\"price\": \"\",\n\"discount\": \"\"\n},\n{\n\"name\": \"STYLE LIGHT MENTHOL 100'S\",\n\"quantity\": \"\",\n\"unit_price\": \"\",\n\"net_worth\": \"\",\n\"vat\": \"\",\n\"price\": \"\",\n\"discount\": \"\"\n},\n{\n\"name\": \"STYLE LIGHT BOX 100'S\",\n\"quantity\": \"\",\n\"unit_price\": \"\",\n\"net_worth\": \"\",\n\"vat\": \"\",\n\"price\": \"\",\n\"discount\": \"\"\n},\n{\n\"name\": \"STYLE MEN. LIGHT BOX 100'S\",\n\"quantity\": \"\",\n\"unit_price\": \"\",\n\"net_worth\": \"\",\n\"vat\": \"\",\n\"price\": \"\",\n\"discount\": \"\"\n},\n{\n\"name\": \"STYLE SLIM LIGHT 100'S\",\n\"quantity\": \"\",\n\"unit_price\": \"\",\n\"net_worth\": \"\",\n\"vat\": \"\",\n\"price\": \"\",\n\"discount\": \"\"\n},\n{\n\"name\": \"STYLE SLIM MEN. LT. 100'S\",\n\"quantity\": \"\",\n\"unit_price\": \"\",\n\"net_worth\": \"\",\n\"vat\": \"\",\n\"price\": \"\",\n\"discount\": \"\"\n}\n],\n\"checkboxes\": {},\n\"signatures\": [],\n\"handwritten_notes\": [\n\"NOTE: REPORT STYLE INVENTORY ONLY.\",\n\"SUBMIT REPORT ONLY IF STYLE IS STILL ON HAND IN THIS ACCOUNT.\",\n\"CC: REGIONAL SALES MANAGER, ALL DIVISIONS SERVICED BY THIS ACCOUNT.\",\n\"ACTION PLAN:\"\n]\n}",
+    "finetuned_raw": "{\"document_type\": \"scanned_form\", \"writing_style\": \"mixed\", \"title\": \"DIRECT ACCOUNT STATUS REPORT\", \"fields\": {\"# OF CARTONS ON HAND\": \"STYLE LIGHT 100'S | STYLE LIGHT MENTHOL 100'S | STYLE LIGHT BOX 100'S | STYLE MEN. LIGHT BOX 100'S | STYLE SLIM LIGHT 100'S | STYLE SLIM MEN. LT. 100'S\", \"AVERAGE WEEKLY MOVEMENT\": \"STYLE LIGHT 100'S | STYLE LIGHT MENTHOL 100'S | STYLE LIGHT BOX 100'S | STYLE MEN. LIGHT BOX 100'S | STYLE SLIM LIGHT 100'S | STYLE SLIM MEN. LT. 100'S\", \"# OF WEEKS ON HAND\": \"STYLE LIGHT 100'S | STYLE LIGHT MENTHOL 100'S | STYLE LIGHT BOX 100'S | STYLE MEN. LIGHT BOX 100'S | STYLE SLIM LIGHT 100'S | STYLE SLIM MEN. LT. 100'S\"}, \"line_items\": [], \"checkboxes\": {}, \"signatures\": [], \"handwritten_notes\": []}"
+  },
+  {
+    "index": 21,
+    "source": "mixed_scanned_form",
+    "writing_style": "mixed",
+    "document_type": "scanned_form",
+    "baseline_strict_json": true,
+    "finetuned_strict_json": true,
+    "baseline_exact_f1": 0.4,
+    "finetuned_exact_f1": 0.4615,
+    "baseline_soft_f1": 0.7401,
+    "finetuned_soft_f1": 0.6111,
+    "gold": {
+      "document_type": "scanned_form",
+      "writing_style": "mixed",
+      "title": "DECISION TREE ESTIMATION OF TOXIC RISK",
+      "fields": {
+        "DATE": "August 14, 1990",
+        "COMPOUND NAME": "Vanitrope",
+        "STRUCTURE": "CH3CH2O OH",
+        "ESTIMATED TOXICITY CLASS": "III",
+        "LORILLARO COMPOUND CODE NUMBER": "B134",
+        "COMMENTS": "This ethoxy substitued aromatic falls into class III."
+      },
+      "line_items": [],
+      "checkboxes": {},
+      "signatures": [],
+      "handwritten_notes": []
+    },
+    "baseline_raw": "{\n\"document_type\": \"scanned_form\",\n\"writing_style\": \"mixed\",\n\"title\": \"DECISION TREE ESTIMATION OF TOXIC RISK\",\n\"fields\": {\n\"NAME\": \"J. D. Ergle and R. F. Dufresne\",\n\"DATE\": \"August 14, 1990\",\n\"COMPOUND NAME\": \"Vanitrope\",\n\"STRUCTURE\": \"CH3CH2O-Phenyl-CH=CH2-OH\",\n\"ESTIMATED TOXICITY CLASS\": \"III\",\n\"LORILLARD COMPOUND CODE NUMBER\": \"B134\",\n\"COMMENTS\": \"This ethoxy substituted aromatic falls into class III.\"\n},\n\"line_items\": [],\n\"checkboxes\": {},\n\"signatures\": [\n\"J. D. Ergle\",\n\"R. F. Dufresne\"\n],\n\"handwritten_notes\": []\n}",
+    "finetuned_raw": "{\"document_type\": \"scanned_form\", \"writing_style\": \"mixed\", \"title\": \"DECISION TREE ESTIMATION OF TOXIC RISK\", \"fields\": {\"NAME\": \"J. D. Ergle and R. F. Dufresne\", \"DATE\": \"August 14, 1990\", \"COMPOUND NAME\": \"Vanitrope\", \"ESTIMATED TOXICITY CLASS\": \"III\", \"LORILLARD COMPOUND CODE NUMBER\": \"B134\"}, \"line_items\": [], \"checkboxes\": {}, \"signatures\": [\"J. D. Ergle Research Chemist\", \"R. F. Dufresne Research Chemist\"], \"handwritten_notes\": []}"
+  },
+  {
+    "index": 22,
+    "source": "mixed_scanned_form",
+    "writing_style": "mixed",
+    "document_type": "scanned_form",
+    "baseline_strict_json": true,
+    "finetuned_strict_json": true,
+    "baseline_exact_f1": 0.1176,
+    "finetuned_exact_f1": 0.3333,
+    "baseline_soft_f1": 0.2346,
+    "finetuned_soft_f1": 0.4861,
+    "gold": {
+      "document_type": "scanned_form",
+      "writing_style": "mixed",
+      "title": "47th TCRC REGISTRATION FORM",
+      "fields": {
+        "Advance Registration Fee": "$135 00",
+        "Late Registration Fee": "$150 00",
+        "Ground Transportation (round trip)": "$ 30. 00",
+        "Mail to": "Dr. Phil P. Hunter U. T. Tobacco Experiment Station Route 5 Box 113 Greeneville, TN 37743",
+        "Telephone": "(615) ) 638- 5532",
+        "FAX": "(615) ) 638- 6458"
+      },
+      "line_items": [],
+      "checkboxes": {},
+      "signatures": [],
+      "handwritten_notes": []
+    },
+    "baseline_raw": "{\n\"document_type\": \"scanned_form\",\n\"writing_style\": \"printed\",\n\"title\": \"47th TCRC REGISTRATION FORM\",\n\"fields\": {\n\"Name\": null,\n\"Title\": null,\n\"First\": null,\n\"Middle\": null,\n\"Last\": null,\n\"Institution\": null,\n\"Address\": null,\n\"Street\": null,\n\"P.O. Box#\": null,\n\"City\": null,\n\"State\": null,\n\"ZIP Code\": null,\n\"Country\": null,\n\"Telephone\": null,\n\"FAX #\": null,\n\"Name of guest\": null,\n\"Continental Breakfast on Tuesday\": null,\n\"Breakfast on Wednesday\": null,\n\"Fall Foliage Tour on Tuesday\": null,\n\"Craftsman Village Tour on Wednesday\": null,\n\"Advance Registration Fee (prior to September 1)\": \"$135.00\",\n\"Late Registration Fee (after September 1)\": \"$150.00\",\n\"Extra banquet tickets @ $40.00\": null,\n\"Ground Transportation (round trip)\": \"$30.00\",\n\"TOTAL\": null,\n\"No. in Party\": null,\n\"DATE\": null,\n\"TIME\": null,\n\"CARRIER\": null,\n\"FLIGHT #\": null,\n\"Arrival\": null,\n\"Departure\": null,\n\"Mail to\": \"Dr. Phil P. Hunter, U. T. Tobacco Experiment Station, Route 5 Box 113, Greenville, TN 37743\",\n\"Telephone (Mail to)\": \"(615) 638-6532\",\n\"FAX (Mail to)\": \"(615) 638-6458\"\n},\n\"line_items\": [\n{\n\"name\": \"Continental Breakfast on Tuesday\",\n\"price\": null\n},\n{\n\"name\": \"Breakfast on Wednesday\",\n\"price\": null\n},\n{\n\"name\": \"Fall Foliage Tour on Tuesday\",\n\"price\": null\n},\n{\n\"name\": \"Craftsman Village Tour on Wednesday\",\n\"price\": null\n}\n],\n\"checkboxes\": {},\n\"signatures\": [],\n\"handwritten_notes\": [\n\"87332450\"\n]\n}",
+    "finetuned_raw": "{\"document_type\": \"scanned_form\", \"writing_style\": \"mixed\", \"title\": \"47th TCRC REGISTRATION FORM\", \"fields\": {\"Advance Registration Fee: (prior to September 1)\": \"$135.00\", \"Late Registration Fee: (after September 1)\": \"$150.00\", \"Extra banquet tickets @ $40.00\": \"$40.00\", \"Ground Transportation (round trip)\": \"$30.00\", \"Telephone\": \"(615) 638-6532\", \"FAX\": \"(615) 638-6458\"}, \"line_items\": [], \"checkboxes\": {}, \"signatures\": [], \"handwritten_notes\": []}"
+  },
+  {
+    "index": 23,
+    "source": "mixed_scanned_form",
+    "writing_style": "mixed",
+    "document_type": "scanned_form",
+    "baseline_strict_json": true,
+    "finetuned_strict_json": true,
+    "baseline_exact_f1": 0.1538,
+    "finetuned_exact_f1": 0.1905,
+    "baseline_soft_f1": 0.3666,
+    "finetuned_soft_f1": 0.3589,
+    "gold": {
+      "document_type": "scanned_form",
+      "writing_style": "mixed",
+      "title": "PURCHASE REQUISITION",
+      "fields": {
+        "DATE": "April 19, 1988",
+        "VENDOR": "Piedmont Research Laboratory 2748 Patterson Ave., Greensboro,",
+        "TERMS": "27407 NET 15 F. O. B. N/A VIA N/A",
+        "Prev.": "or Recommended Supplier",
+        "SHIP TO (DEPT BRANCH)": "Lorillard Research Center | N. A. Thaggard",
+        "DATE WANTED": "As required",
+        "DESCRIPTION": "This is your authorization to prepare cigarette smoke condensate according to the protocol \"Standard Operating Procedure før the Preparation of Smoke Condensate for Mouse Skin Bioassay,\" for the period April 1, 1988 through December 31, 1988. Condensate will be prepared acording to a time schedule provided by Lorillard. The fixed price for condensate collection will be at a rate of $1, 750/10, 000 cigarettes smoked. Piedmont will pay the cost of consumable supplies. This work is to be conducted in accordance with the December 10, 1984 formal agreement between Piedmont Reseach Laboratories and Lorillard. All work is to be coordinated with our Mr. Neil Thaggard (919) 373-6628",
+        "ACCT. NO.": "4111",
+        "DEPT. NO.": "8700"
+      },
+      "line_items": [],
+      "checkboxes": {},
+      "signatures": [],
+      "handwritten_notes": []
+    },
+    "baseline_raw": "{\n\"document_type\": \"purchase_requisition\",\n\"writing_style\": \"mixed\",\n\"title\": \"PURCHASE REQUISITION\",\n\"fields\": {\n\"P.O. ISSUE DATE\": \"April 19, 1988\",\n\"LT-10-79\": \"April 19, 1988\",\n\"VENDOR\": \"Piedmont Research Laboratory 2748 Patterson Ave., Greensboro, NC\",\n\"ORDER NO.\": \"27407\",\n\"TERMS\": \"N/A\",\n\"F.O.B.\": \"N/A\",\n\"VIA\": \"N/A\",\n\"SHIP TO (DEPT. BRANCH)\": \"Lorillard Research Center\",\n\"DATE WANTED\": \"As required\",\n\"QUANTITY\": null,\n\"CODE\": null,\n\"DESCRIPTION\": \"This is your authorization to prepare cigarette smoke condensate according to the protocol \\\"Standard Operating Procedure for the Preparation of Smoke Condensate for Mouse Skin Bioassay,\\\" for the period April 1, 1988 through December 31, 1988. Condensate will be prepared according to a time schedule provided by Lorillard. The fixed price for condensate collection will be at a rate of $1,750/10,000 cigarettes smoked. Piedmont will pay the cost of consumable supplies. This work is to be conducted in accordance with the December 10, 1984 formal agreement between Piedmont Research Laboratories and Lorillard. All work is to be coordinated with our Mr. Neil Thaggard (919) 373-6628.\",\n\"FOLLOW UP DATE\": null,\n\"REQUISITION NO.\": null,\n\"ISSUED BY\": null,\n\"BUDGET NO.\": \"4111\",\n\"ACCT. NO.\": null,\n\"DEPT. NO.\": \"8700\",\n\"APPROVED BY\": \"H. J. Menemenejr\"\n},\n\"line_items\": [],\n\"checkboxes\": {\n\"PURCHASING\": [\n\"PURCHASING\"\n],\n\"STATIONARY\": [\n\"STATIONARY\"\n]\n},\n\"signatures\": [\n\"H. J. Menemenejr\"\n],\n\"handwritten_notes\": [\n\"87147607\"\n]\n}",
+    "finetuned_raw": "{\"document_type\": \"scanned_form\", \"writing_style\": \"mixed\", \"title\": \"PURCHASE REQUISITION\", \"fields\": {\"DATE\": \"April 19, 1988\", \"VENDOR\": \"Piedmont Research Laboratory 2748 Patterson Ave., Greensboro, NC\", \"ORDER NO.\": \"27407\", \"NET\": \"15\", \"F.O.B.\": \"N/A\", \"VIA\": \"N/A\", \"SHIP TO (DEPT. BRANCH)\": \"Lorillard Research Center\", \"DATE WANTED\": \"As required\", \"QUANTITY\": \"This is your authorization to prepare cigarette smoke condensate according to the protocol \\\"Standard Operating Procedure for the Preparation of Smoke Condensate for Mouse Skin Bioassay,\\\" for the period April 1, 1988 through December 31, 1988. Condensate will be prepared according to a time schedule provided by Lorillard. The fixed price for condensate collection will be at a rate of $1,750/10,000 cigarettes smoked. Piedmont will pay the cost of consumable supplies. This work is to be conducted in accordance with the December 10, 1984 formal agreement between Piedmont Research Laboratories and Lorillard. All work is to be coordinated with our Mr. Neil Thaggard (919) 373-6628.\", \"BUDGET NO.\": \"4111\", \"ACCT. NO.\": \"8700\"}, \"line_items\": [], \"checkboxes\": {\"PURCHASING\": [\"PURCHASING\"]}, \"signatures\": [], \"handwritten_notes\": []}"
+  },
+  {
+    "index": 24,
+    "source": "mixed_scanned_form",
+    "writing_style": "mixed",
+    "document_type": "scanned_form",
+    "baseline_strict_json": true,
+    "finetuned_strict_json": true,
+    "baseline_exact_f1": 0.3077,
+    "finetuned_exact_f1": 0.4706,
+    "baseline_soft_f1": 0.5262,
+    "finetuned_soft_f1": 0.6576,
+    "gold": {
+      "document_type": "scanned_form",
+      "writing_style": "mixed",
+      "title": "RECORDS RETENTION SCHEDULE RECONCILIATION RECORDS MANAGEMENT DEPARTMENT - M /C",
+      "fields": {
+        "DEPARTMENT NAME": "SCIENCE & TECHNOLOGY",
+        "COST CENTER NUMBER": "141",
+        "INDEX BINDERS CONSOLIDATED BY": "N /A",
+        "INDEX BINDER RE- LABELED BY": "Mallery",
+        "DATE": "2 /15 /90",
+        "RETENTION & RECOMMENDATION FILE REORGANIZED AND RE- LABELED BY": "/A",
+        "RECORDS RETENTION SCHEDULE PLACED IN INDEX BINDER AND IN FILE BY": "Wayne Boughan",
+        "DATE (2)": "4 /18 /90",
+        "BOXES CREATED FOR HARD COPY PERMANENT RETENTION RECORDS BY": "N | /A",
+        "RECORDS TRANSFER INVENTORY FORMS UPDATED BY": "Wayne Baughan",
+        "DATE (3)": "7 /25 /90"
+      },
+      "line_items": [],
+      "checkboxes": {},
+      "signatures": [],
+      "handwritten_notes": []
+    },
+    "baseline_raw": "{\n\"document_type\": \"scanned_form\",\n\"writing_style\": \"mixed\",\n\"title\": \"RECORDS RETENTION SCHEDULE RECONCILIATION\",\n\"fields\": {\n\"DEPARTMENT NAME\": \"SCIENCE & TECHNOLOGY\",\n\"COST CENTER NUMBER\": \"141\",\n\"INDEX BINDERS CONSOLIDATED BY\": \"N/A\",\n\"INDEX BINDER RE-LABELED BY\": \"Morris Mallury\",\n\"RETENTION & RECOMMENDATION FILE REORGANIZED AND RE-LABELED BY\": \"N/A\",\n\"RECORDS RETENTION SCHEDULE PLACED IN INDEX BINDER AND IN FILE BY\": \"Wayne Vaughan\",\n\"BOXES CREATED FOR HARD COPY PERMANENT RETENTION RECORDS BY\": \"N/A\",\n\"RECORDS TRANSFER INVENTORY FORMS UPDATED BY\": \"Wayne Vaughan\"\n},\n\"line_items\": [],\n\"checkboxes\": {},\n\"signatures\": [\n\"Morris Mallury\",\n\"Wayne Vaughan\",\n\"Wayne Vaughan\"\n],\n\"handwritten_notes\": [\n\"2/15/90\",\n\"4/18/90\",\n\"7/25/90\",\n\"2051119008\"\n]\n}",
+    "finetuned_raw": "{\"document_type\": \"scanned_form\", \"writing_style\": \"mixed\", \"title\": \"RECORDS RETENTION SCHEDULE RECONCILIATION\", \"fields\": {\"DEPARTMENT NAME\": \"SCIENCE & TECHNOLOGY\", \"COST CENTER NUMBER\": \"141\", \"INDEX BINDERS CONSOLIDATED BY\": \"N/A\", \"INDEX BINDER RE-LABELED BY\": \"Morris Mallery\", \"RECORDS RETENTION SCHEDULE PLACED IN INDEX BINDER AND IN FILE BY\": \"Wayne Baughan\", \"RECORDS TRANSFER INVENTORY FORMS UPDATED BY\": \"Wayne Baughan\"}, \"line_items\": [], \"checkboxes\": {}, \"signatures\": [], \"handwritten_notes\": []}"
+  }
+]
