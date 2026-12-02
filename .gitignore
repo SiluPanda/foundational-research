@@ -1,0 +1,26 @@
+# Python & OS
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.DS_Store
+.venv/
+venv/
+
+# Large model weights, checkpoints, and archives (hosted on Hugging Face Hub)
+*.safetensors
+*.bin
+*.pt
+*.pth
+*.gguf
+*.tar.gz
+*.zip
+outputs/
+trainer_checkpoints/
+trainer_v2_sft/
+trainer_v2_grpo/
+unsloth_compiled_cache/
+
+# Secrets / local tokens
+.env
+*.pem
+*.key
