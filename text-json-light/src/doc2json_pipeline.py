@@ -124,9 +124,9 @@ TABLE_HEADER_MAP = {
     "item description": "name",
     "product": "name",
     "service": "name",
+    "particulars": "name",
     "qty": "quantity",
     "quantity": "quantity",
-    "units": "quantity",
     "unit price": "unit_price",
     "rate": "unit_price",
     "price": "price",
@@ -134,9 +134,103 @@ TABLE_HEADER_MAP = {
     "total": "price",
     "line total": "price",
     "net": "net_worth",
+    "net amount": "net_worth",
     "tax": "vat",
     "vat": "vat",
     "discount": "discount",
+    "date": "date",
+    "withdrawals": "withdrawals",
+    "debit": "withdrawals",
+    "deposits": "deposits",
+    "credit": "deposits",
+    "balance": "balance",
+    "ordered": "ordered",
+    "quantity ordered": "ordered",
+    "delivered": "delivered",
+    "quantity delivered": "delivered",
+    "category": "category",
+    "purpose": "purpose",
+    "net wt (kg)": "net_wt_(kg)",
+    "net weight kg": "net_wt_(kg)",
+    "cartons": "cartons",
+    "packages": "packages",
+    "gross weight (kg)": "gross_weight_(kg)",
+    "gross weight kg": "gross_weight_(kg)",
+    "test": "test",
+    "result": "result",
+    "units": "units",
+    "reference range": "reference_range",
+    "type": "type",
+    "invoice": "invoice_number",
+    "invoice no.": "invoice_number",
+    "invoice number": "invoice_number",
+    "invoice date": "invoice_date",
+    "paid": "paid",
+}
+
+_KNOWN_TABLE_HEADERS = set(TABLE_HEADER_MAP.keys()) | {
+    "item",
+    "description",
+    "qty",
+    "unit price",
+    "amount",
+    "date",
+    "withdrawals",
+    "deposits",
+    "balance",
+    "ordered",
+    "delivered",
+    "category",
+    "purpose",
+    "credits",
+    "debits",
+    "charges",
+    "packages",
+    "cartons",
+    "net wt (kg)",
+    "gross wt (kg)",
+    "weight",
+    "test",
+    "result",
+    "reference range",
+    "type",
+    "earnings",
+    "deductions",
+    "paid",
+    "days",
+}
+
+_LABEL_LIST_KEY_MAP = {
+    "item_code": "item_code",
+    "description": "name",
+    "name": "name",
+    "quantity": "quantity",
+    "quantity_ordered": "ordered",
+    "quantity_delivered": "delivered",
+    "unit_price": "unit_price",
+    "total": "price",
+    "amount": "price",
+    "price": "price",
+    "debit": "withdrawals",
+    "credit": "deposits",
+    "balance": "balance",
+    "date": "date",
+    "category": "category",
+    "purpose": "purpose",
+    "discount": "discount",
+    "paid": "paid",
+    "type": "type",
+    "test": "test",
+    "result": "result",
+    "units": "units",
+    "reference_range": "reference_range",
+    "packages": "packages",
+    "gross_weight_kg": "gross_weight_(kg)",
+    "net_weight_kg": "net_wt_(kg)",
+    "cartons": "cartons",
+    "invoice_number": "invoice_number",
+    "invoice_date": "invoice_date",
+    "days_outstanding": "days_outstanding",
 }
 
 
@@ -377,26 +471,134 @@ def normalize_handwritten_form(
     return out
 
 
-def normalize_bad_scan(sample: dict[str, Any]) -> dict[str, Any]:
-    """Normalize `hyperbots-inc/synthetic-bad-scans` (degraded printed/mixed scans)."""
-    fields_list = sample.get("fields") or []
-    any_hw = any(isinstance(f, dict) and f.get("handwritten") for f in fields_list)
-    any_pr = any(isinstance(f, dict) and not f.get("handwritten") for f in fields_list)
-    style = "mixed" if (any_hw and any_pr) else ("handwritten" if any_hw else "printed")
-    return normalize_handwritten_form(sample, default_style=style)
+def _map_table_header(raw_header: str, idx: int) -> str:
+    h = _clean_key(raw_header)
+    hl = h.lower()
+    return TABLE_HEADER_MAP.get(hl, hl.replace(" ", "_")) or f"col_{idx}"
 
 
-def normalize_table_gridlines(sample: dict[str, Any]) -> dict[str, Any]:
-    """Normalize `hyperbots-inc/synthetic-table-gridlines` (multi-column tables + fields)."""
-    out = normalize_handwritten_form(sample, default_style="printed")
+def _extract_aligned_table_from_text(text: str) -> list[dict[str, str]]:
+    """Parse fixed-width column-aligned table(s) from Hyperbots blocks or ocr_text.
+
+    Preserves exact printed values (currency symbols, dates, decimals) and handles
+    sparse empty cells (such as blank Deposits/Withdrawals columns in bank statements).
+    """
+    if not text:
+        return []
+
+    lines = [ln.rstrip() for ln in str(text).splitlines()]
+    items: list[dict[str, str]] = []
+    n = len(lines)
+    i = 0
+
+    stop_prefixes = (
+        "subtotal",
+        "sub-total",
+        "total",
+        "grand total",
+        "amount due",
+        "balance due",
+        "vat",
+        "tax",
+        "gst",
+        "discount",
+        "deposit",
+        "paid",
+        "notes",
+        "conditions",
+        "terms",
+        "payment",
+        "remit",
+        "thank you",
+        "authorized",
+        "signature",
+        "page ",
+    )
+
+    while i < n:
+        line = lines[i]
+        stripped = line.strip()
+        if not stripped or ":" in stripped:
+            i += 1
+            continue
+
+        # Find column spans separated by 2+ spaces
+        col_matches = list(re.finditer(r"\S+(?: \S+)*", line))
+        if len(col_matches) < 2:
+            i += 1
+            continue
+
+        # Verify at least 2 columns are separated by >= 2 spaces and match known headers
+        has_wide_gap = any(
+            col_matches[k + 1].start() - col_matches[k].end() >= 2
+            for k in range(len(col_matches) - 1)
+        )
+        if not has_wide_gap:
+            i += 1
+            continue
+
+        raw_headers = [m.group(0).strip() for m in col_matches]
+        known_hits = sum(1 for h in raw_headers if h.lower() in _KNOWN_TABLE_HEADERS)
+        if known_hits < 2:
+            i += 1
+            continue
+
+        # Compute column slice boundaries from header starts
+        starts = [m.start() for m in col_matches]
+        mapped_headers = [_map_table_header(h, idx) for idx, h in enumerate(raw_headers)]
+        col_bounds: list[tuple[int, int | None]] = []
+        for idx, st in enumerate(starts):
+            # Allow 1-char tolerance on the left when right-aligned values start 1 char early
+            lo = 0 if idx == 0 else max(0, st - 1)
+            hi = None if idx + 1 == len(starts) else max(lo, starts[idx + 1] - 1)
+            col_bounds.append((lo, hi))
+
+        i += 1
+        while i < n:
+            row_line = lines[i]
+            row_stripped = row_line.strip()
+            if not row_stripped:
+                break
+            low = row_stripped.lower()
+            if any(low.startswith(p + ":") for p in stop_prefixes):
+                break
+            if re.match(r"^(subtotal|sub-total|grand total|amount due|balance due)\b", low):
+                break
+            if re.match(r"^(total|vat|tax|gst|discount)\s*[:$\u20ac\u00a3\u20b9\d(]", low):
+                break
+            # Skip ASCII divider lines (---, ===)
+            if re.fullmatch(r"[-=_|+ ]+", row_stripped):
+                i += 1
+                continue
+            # Check if a second table header begins right here
+            sub_matches = list(re.finditer(r"\S+(?: \S+)*", row_line))
+            if len(sub_matches) >= 2 and sum(1 for m in sub_matches if m.group(0).strip().lower() in _KNOWN_TABLE_HEADERS) >= 2:
+                break
+
+            row_obj: dict[str, str] = {}
+            for col_name, (lo, hi) in zip(mapped_headers, col_bounds):
+                cell = row_line[lo:hi] if hi is not None else row_line[lo:]
+                val = _clean_str(cell)
+                if col_name and val:
+                    row_obj[col_name] = val
+            # Valid data rows must populate at least 2 columns
+            if len(row_obj) >= 2:
+                items.append(row_obj)
+            else:
+                break
+            i += 1
+
+    return items
+
+
+def _extract_hyperbots_line_items(sample: dict[str, Any]) -> list[dict[str, str]]:
+    """Extract normalized table rows consistently across all Hyperbots document datasets."""
+    # 1. Explicit structured `table.rows` (e.g., synthetic-table-gridlines)
     table = sample.get("table") or {}
     rows = table.get("rows") if isinstance(table, dict) else None
     if isinstance(rows, list) and len(rows) >= 2:
-        headers = [_clean_key(h) for h in rows[0]]
-        mapped_headers = [
-            TABLE_HEADER_MAP.get(h.lower(), h.lower().replace(" ", "_")) or f"col_{i}"
-            for i, h in enumerate(headers)
-        ]
+        mapped_headers = [_map_table_header(h, idx) for idx, h in enumerate(rows[0])]
+        out_items: list[dict[str, str]] = []
         for data_row in rows[1:]:
             if not isinstance(data_row, list):
                 continue
@@ -406,7 +608,96 @@ def normalize_table_gridlines(sample: dict[str, Any]) -> dict[str, Any]:
                 if col_name and val:
                     item[col_name] = val
             if item:
-                out["line_items"].append(item)
+                out_items.append(item)
+        if out_items:
+            return out_items
+
+    # 2. Explicit table block(s) in `blocks` (e.g., synthetic-bad-scans)
+    blocks = sample.get("blocks") or []
+    if isinstance(blocks, list):
+        block_items: list[dict[str, str]] = []
+        for blk in blocks:
+            if isinstance(blk, dict) and "table" in str(blk.get("label", "")).lower():
+                block_items.extend(_extract_aligned_table_from_text(blk.get("text") or ""))
+        if block_items:
+            return block_items
+
+    # 3. Aligned table block in `ocr_text` (stamped, fine-print, rotated, invoice-totals)
+    ocr_text = sample.get("ocr_text") or ""
+    if ocr_text:
+        ocr_items = _extract_aligned_table_from_text(ocr_text)
+        if ocr_items:
+            return ocr_items
+
+    # 4. Fallback: structured list(s) inside `labels` JSON
+    labels = sample.get("labels")
+    if isinstance(labels, str):
+        try:
+            labels = json.loads(labels)
+        except json.JSONDecodeError:
+            labels = None
+    if isinstance(labels, dict):
+        fallback_items: list[dict[str, str]] = []
+        list_keys = (
+            "line_items",
+            "transactions",
+            "items",
+            "expenses",
+            "results",
+            "earnings",
+            "deductions",
+            "invoices_paid",
+            "open_items",
+        )
+        for lk in list_keys:
+            entries = labels.get(lk)
+            if not isinstance(entries, list):
+                continue
+            for entry in entries:
+                if not isinstance(entry, dict):
+                    continue
+                item = {}
+                for k, v in entry.items():
+                    val = _clean_str(v)
+                    if not val:
+                        continue
+                    mapped_k = _LABEL_LIST_KEY_MAP.get(k.lower(), k.lower())
+                    item[mapped_k] = val
+                if item:
+                    fallback_items.append(item)
+        if fallback_items:
+            return fallback_items
+
+    return []
+
+
+def normalize_bad_scan(sample: dict[str, Any], include_tables: bool = True) -> dict[str, Any]:
+    """Normalize `hyperbots-inc/synthetic-bad-scans` (degraded printed/mixed scans + tables)."""
+    fields_list = sample.get("fields") or []
+    any_hw = any(isinstance(f, dict) and f.get("handwritten") for f in fields_list)
+    any_pr = any(isinstance(f, dict) and not f.get("handwritten") for f in fields_list)
+    style = "mixed" if (any_hw and any_pr) else ("handwritten" if any_hw else "printed")
+    out = normalize_handwritten_form(sample, default_style=style)
+    if include_tables:
+        out["line_items"] = _extract_hyperbots_line_items(sample)
+    return out
+
+
+def normalize_hyperbots_printed_doc(sample: dict[str, Any]) -> dict[str, Any]:
+    """Normalize Hyperbots printed/degraded datasets (stamped, fine-print, rotated, invoice-totals)."""
+    fields_list = sample.get("fields") or []
+    any_hw = any(isinstance(f, dict) and f.get("handwritten") for f in fields_list)
+    any_pr = any(isinstance(f, dict) and not f.get("handwritten") for f in fields_list)
+    style = "mixed" if (any_hw and any_pr) else ("handwritten" if any_hw else "printed")
+    out = normalize_handwritten_form(sample, default_style=style)
+    out["line_items"] = _extract_hyperbots_line_items(sample)
+    return out
+
+
+def normalize_table_gridlines(sample: dict[str, Any]) -> dict[str, Any]:
+    """Normalize `hyperbots-inc/synthetic-table-gridlines` (multi-column tables + fields)."""
+    out = normalize_handwritten_form(sample, default_style="printed")
+    out["line_items"] = _extract_hyperbots_line_items(sample)
     return out
 
 
@@ -625,6 +916,50 @@ def augment_document_image(image: Any, rng: random.Random) -> Any:
     # 4. Mild optical defocus blur
     if rng.random() < 0.25:
         img = img.filter(ImageFilter.GaussianBlur(radius=rng.uniform(0.3, 0.75)))
+
+    # 4b. Subtle phone-camera perspective keystone tilt (preserves legibility)
+    if rng.random() < 0.30:
+        w, h = img.size
+        dx = int(w * rng.uniform(0.01, 0.035))
+        dy = int(h * rng.uniform(0.01, 0.03))
+        src = [(0, 0), (w, 0), (w, h), (0, h)]
+        dst = [
+            (rng.randint(0, dx), rng.randint(0, dy)),
+            (w - rng.randint(0, dx), rng.randint(0, dy)),
+            (w - rng.randint(0, dx), h - rng.randint(0, dy)),
+            (rng.randint(0, dx), h - rng.randint(0, dy)),
+        ]
+        # Solve 8-parameter projective transform coefficients for PIL PERSPECTIVE
+        matrix_rows = []
+        rhs = []
+        for (x, y), (u, v) in zip(dst, src):
+            matrix_rows.append([x, y, 1, 0, 0, 0, -u * x, -u * y])
+            rhs.append(u)
+            matrix_rows.append([0, 0, 0, x, y, 1, -v * x, -v * y])
+            rhs.append(v)
+        try:
+            coeffs = np.linalg.solve(
+                np.asarray(matrix_rows, dtype=np.float64),
+                np.asarray(rhs, dtype=np.float64),
+            )
+            fill_v = rng.randint(236, 252)
+            img = img.transform(
+                (w, h),
+                Image.PERSPECTIVE,
+                coeffs.tolist(),
+                resample=Image.BICUBIC,
+                fillcolor=(fill_v, fill_v, fill_v - 2),
+            )
+        except np.linalg.LinAlgError:
+            pass
+
+    # 4c. Mild sensor / scanner paper grain noise
+    if rng.random() < 0.25:
+        arr = np.asarray(img, dtype=np.float32)
+        np_rng = np.random.default_rng(rng.randint(0, 2**31 - 1))
+        sigma = rng.uniform(2.5, 6.5)
+        arr = np.clip(arr + np_rng.normal(0.0, sigma, arr.shape), 0, 255).astype(np.uint8)
+        img = Image.fromarray(arr)
 
     # 5. Realistic JPEG compression artifacting
     if rng.random() < 0.45:
@@ -957,7 +1292,7 @@ def reward_extraction_f1(
 
 
 def reward_arithmetic_consistency(completions: list[Any], **kwargs: Any) -> list[float]:
-    """Reward arithmetic reconciliation between line_items and invoice/receipt totals."""
+    """Reward arithmetic reconciliation: sum(line_items) ~= totals AND qty * unit_price ~= price."""
     scores: list[float] = []
     for comp in completions:
         text = _extract_completion_text(comp)
@@ -965,44 +1300,67 @@ def reward_arithmetic_consistency(completions: list[Any], **kwargs: Any) -> list
         if parsed is None:
             scores.append(0.0)
             continue
-        items = parsed.get("line_items") or []
-        fields = parsed.get("fields") or {}
-        if not isinstance(items, list) or len(items) < 1 or not isinstance(fields, dict):
-            scores.append(0.0)
-            continue
+        scores.append(_score_arithmetic_dict(parsed))
+    return scores
 
-        item_prices = []
-        for row in items:
-            if isinstance(row, dict):
-                p = _parse_money(row.get("price") or row.get("net_worth"))
-                if p is not None and p >= 0:
-                    item_prices.append(p)
-        if not item_prices:
-            scores.append(0.0)
-            continue
 
+def _score_arithmetic_dict(parsed: dict[str, Any]) -> float:
+    """Reference-free arithmetic consistency score in [-0.15, +0.4]."""
+    items = parsed.get("line_items") or []
+    fields = parsed.get("fields") or {}
+    if not isinstance(items, list) or len(items) < 1 or not isinstance(fields, dict):
+        return 0.0
+
+    # Check 1: Sum of line item prices vs extracted subtotal/total
+    item_prices = []
+    row_checks = 0
+    row_passes = 0
+    for row in items:
+        if not isinstance(row, dict):
+            continue
+        p = _parse_money(row.get("price") or row.get("net_worth"))
+        if p is not None and p >= 0:
+            item_prices.append(p)
+        q = _parse_money(row.get("quantity"))
+        up = _parse_money(row.get("unit_price"))
+        if q is not None and up is not None and p is not None and q > 0 and up > 0:
+            row_checks += 1
+            expected = q * up
+            if abs(expected - p) / max(p, expected, 1e-6) <= 0.03:
+                row_passes += 1
+
+    total_score: float | None = None
+    if item_prices:
         item_sum = sum(item_prices)
         candidate_totals = []
         for k, v in fields.items():
             kl = k.lower()
-            if any(t in kl for t in ("total", "subtotal", "gross", "net_worth")):
+            if any(t in kl for t in ("total", "subtotal", "gross", "net_worth", "amount due", "balance due")):
                 num = _parse_money(v)
                 if num is not None and num > 0:
                     candidate_totals.append(num)
-        if not candidate_totals:
-            scores.append(0.0)
-            continue
+        if candidate_totals:
+            rel_errs = [abs(item_sum - tot) / max(tot, 1e-6) for tot in candidate_totals]
+            best_err = min(rel_errs)
+            if best_err <= 0.02:
+                total_score = 0.4
+            elif best_err <= 0.15:
+                total_score = 0.1
+            else:
+                total_score = -0.15
 
-        # Check whether sum(line_items) reconciles closely with any extracted subtotal/total
-        rel_errs = [abs(item_sum - tot) / max(tot, 1e-6) for tot in candidate_totals]
-        best_err = min(rel_errs)
-        if best_err <= 0.02:
-            scores.append(0.4)
-        elif best_err <= 0.15:
-            scores.append(0.1)
-        else:
-            scores.append(-0.15)
-    return scores
+    row_score: float | None = None
+    if row_checks > 0:
+        row_acc = row_passes / row_checks
+        row_score = round(-0.15 + 0.55 * row_acc, 4)
+
+    if total_score is not None and row_score is not None:
+        return round(0.6 * total_score + 0.4 * row_score, 4)
+    if total_score is not None:
+        return total_score
+    if row_score is not None:
+        return row_score
+    return 0.0
 
 
 def reward_no_column_duplication(completions: list[Any], **kwargs: Any) -> list[float]:
@@ -1014,19 +1372,247 @@ def reward_no_column_duplication(completions: list[Any], **kwargs: Any) -> list[
         if parsed is None:
             scores.append(0.0)
             continue
-        fields = parsed.get("fields") or {}
-        if not isinstance(fields, dict) or len(fields) < 3:
-            scores.append(0.2)
-            continue
-        long_vals = [_norm_token(v) for v in fields.values() if len(_norm_token(v)) >= 25]
-        if not long_vals:
-            scores.append(0.2)
-            continue
-        most_common_count = Counter(long_vals).most_common(1)[0][1]
-        if most_common_count >= 3:
-            scores.append(-0.8)
-        elif most_common_count == 2:
-            scores.append(-0.2)
-        else:
-            scores.append(0.2)
+        scores.append(_score_no_duplication_dict(parsed))
     return scores
+
+
+def _score_no_duplication_dict(parsed: dict[str, Any]) -> float:
+    fields = parsed.get("fields") or {}
+    if not isinstance(fields, dict) or len(fields) < 3:
+        return 0.2
+    long_vals = [_norm_token(v) for v in fields.values() if len(_norm_token(v)) >= 25]
+    if not long_vals:
+        return 0.2
+    most_common_count = Counter(long_vals).most_common(1)[0][1]
+    if most_common_count >= 3:
+        return -0.8
+    if most_common_count == 2:
+        return -0.2
+    return 0.2
+
+
+def _extract_numeric_id_tokens(record: dict[str, Any]) -> Counter[str]:
+    """Extract normalized digit-bearing tokens (prices, IDs, dates, invoice/account numbers)."""
+    tokens: list[str] = []
+    for _, val in flatten_record(record):
+        # Extract standalone numbers / alphanumeric IDs containing >= 2 digits
+        for tok in val.split():
+            digits = re.sub(r"\D", "", tok)
+            if len(digits) >= 2:
+                tokens.append(tok)
+    return Counter(tokens)
+
+
+def reward_exact_numbers(
+    completions: list[Any],
+    gold_json: list[str],
+    **kwargs: Any,
+) -> list[float]:
+    """Reward exact precision/recall on digit-bearing tokens (prices, totals, IDs, dates)."""
+    scores: list[float] = []
+    for comp, g_str in zip(completions, gold_json):
+        text = _extract_completion_text(comp)
+        _, parsed = parse_json_output(text)
+        if parsed is None:
+            scores.append(-0.4)
+            continue
+        gold = json.loads(g_str) if isinstance(g_str, str) else g_str
+        g_nums = _extract_numeric_id_tokens(gold)
+        p_nums = _extract_numeric_id_tokens(parsed)
+        if not g_nums and not p_nums:
+            scores.append(0.2)
+            continue
+        if not g_nums or not p_nums:
+            scores.append(-0.3)
+            continue
+        overlap = sum((g_nums & p_nums).values())
+        prec = overlap / sum(p_nums.values())
+        rec = overlap / sum(g_nums.values())
+        f1 = (2 * prec * rec / (prec + rec)) if (prec + rec) > 0 else 0.0
+        # Map [0.0, 1.0] -> [-0.4, +0.8]
+        scores.append(round(-0.4 + 1.2 * f1, 4))
+    return scores
+
+
+def reward_table_completeness(
+    completions: list[Any],
+    gold_json: list[str],
+    **kwargs: Any,
+) -> list[float]:
+    """Reward accurate line_items row count and penalize dropping tables or hallucinating rows."""
+    scores: list[float] = []
+    for comp, g_str in zip(completions, gold_json):
+        text = _extract_completion_text(comp)
+        _, parsed = parse_json_output(text)
+        if parsed is None:
+            scores.append(-0.4)
+            continue
+        gold = json.loads(g_str) if isinstance(g_str, str) else g_str
+        g_rows = gold.get("line_items") or []
+        p_rows = parsed.get("line_items") or []
+        if not isinstance(p_rows, list):
+            scores.append(-0.5)
+            continue
+        gn, pn = len(g_rows), len(p_rows)
+        if gn == 0:
+            scores.append(0.2 if pn == 0 else -0.4)
+            continue
+        if pn == 0:
+            # Dropped the entire table!
+            scores.append(-0.6)
+            continue
+        count_ratio = min(gn, pn) / max(gn, pn)
+        # Measure cell-level slot F1 restricted to line_items only
+        g_only = empty_schema(gold.get("document_type", ""), gold.get("writing_style", "printed"))
+        p_only = empty_schema(parsed.get("document_type", ""), parsed.get("writing_style", "printed"))
+        g_only["line_items"] = g_rows
+        p_only["line_items"] = p_rows
+        cell_f1 = compute_record_metrics(p_only, g_only)["soft_f1"]
+        scores.append(round(-0.3 + 0.9 * (0.4 * count_ratio + 0.6 * cell_f1), 4))
+    return scores
+
+
+# ---------------------------------------------------------------------------
+# Inference-Time Arithmetic-Verified Best-of-N Self-Consistency Consensus
+# ---------------------------------------------------------------------------
+def select_best_of_n_consensus(
+    raw_candidates: list[str],
+) -> tuple[dict[str, Any] | None, str, dict[str, Any]]:
+    """Select and polish the best JSON extraction from N candidate generations.
+
+    Reference-free (works on any unseen document):
+      1. Filters to strict schema-valid candidates (falling back to any parseable JSON).
+      2. Scores each candidate by pairwise consensus F1 with all other candidates,
+         plus arithmetic self-consistency (qty*unit_price and sum==total) and
+         anti-duplication checks.
+      3. Polishes the winning anchor candidate via strict majority voting (>50% agreement)
+         on top-level metadata (`document_type`, `writing_style`), exact field values,
+         and aligned line-item cells.
+    """
+    if not raw_candidates:
+        return None, "", {"n_candidates": 0, "n_valid": 0, "winner_idx": -1}
+
+    valid: list[tuple[int, dict[str, Any], str]] = []
+    fallback: list[tuple[int, dict[str, Any], str]] = []
+
+    for idx, raw in enumerate(raw_candidates):
+        is_strict, parsed = parse_json_output(raw)
+        if parsed is None:
+            continue
+        schema_ok = (
+            set(parsed.keys()) == set(REQUIRED_TOP_LEVEL_KEYS)
+            and parsed.get("writing_style") in ("printed", "handwritten", "mixed")
+            and isinstance(parsed.get("fields"), dict)
+            and isinstance(parsed.get("line_items"), list)
+        )
+        if is_strict and schema_ok:
+            valid.append((idx, parsed, raw))
+        else:
+            fallback.append((idx, parsed, raw))
+
+    pool = valid if valid else fallback
+    if not pool:
+        return None, raw_candidates[0], {"n_candidates": len(raw_candidates), "n_valid": 0, "winner_idx": 0}
+
+    if len(pool) == 1:
+        idx, parsed, raw = pool[0]
+        return (
+            parsed,
+            json.dumps(parsed, ensure_ascii=False),
+            {"n_candidates": len(raw_candidates), "n_valid": len(valid), "winner_idx": idx, "polished_slots": 0},
+        )
+
+    # Pairwise consensus + reference-free verification scores
+    scores: list[float] = []
+    k = len(pool)
+    for i in range(k):
+        idx_i, doc_i, _ = pool[i]
+        pair_sims = []
+        for j in range(k):
+            if i == j:
+                continue
+            m = compute_record_metrics(doc_i, pool[j][1])
+            pair_sims.append(0.5 * m["exact_f1"] + 0.5 * m["soft_f1"])
+        consensus = sum(pair_sims) / max(1, len(pair_sims))
+        math_bonus = 0.08 * _score_arithmetic_dict(doc_i)
+        dup_bonus = 0.03 * _score_no_duplication_dict(doc_i)
+        greedy_tiebreak = 0.015 if idx_i == 0 else 0.0
+        scores.append(consensus + math_bonus + dup_bonus + greedy_tiebreak)
+
+    best_pos = max(range(k), key=lambda i: scores[i])
+    winner_idx, winner_doc, _ = pool[best_pos]
+    polished = json.loads(json.dumps(winner_doc))
+    majority = (k // 2) + 1
+    polished_slots = 0
+
+    # 1. Strict majority vote on writing_style and document_type
+    for meta_key in ("writing_style", "document_type"):
+        vals = [d.get(meta_key) for _, d, _ in pool if isinstance(d.get(meta_key), str) and d.get(meta_key)]
+        if vals:
+            top_val, cnt = Counter(vals).most_common(1)[0]
+            if cnt >= majority and polished.get(meta_key) != top_val:
+                polished[meta_key] = top_val
+                polished_slots += 1
+
+    # 2. Strict majority polish on field values (preserving anchor keys)
+    if isinstance(polished.get("fields"), dict):
+        # Also recover any field key present in a strict majority of candidates
+        key_presence = Counter()
+        for _, d, _ in pool:
+            if isinstance(d.get("fields"), dict):
+                for fk in d["fields"].keys():
+                    key_presence[fk] += 1
+        candidate_keys = list(polished["fields"].keys())
+        for fk, cnt in key_presence.items():
+            if cnt >= majority and fk not in polished["fields"]:
+                candidate_keys.append(fk)
+
+        for fk in candidate_keys:
+            vals = [
+                str(d["fields"][fk])
+                for _, d, _ in pool
+                if isinstance(d.get("fields"), dict) and fk in d["fields"] and _clean_str(d["fields"][fk])
+            ]
+            if len(vals) < majority:
+                continue
+            top_val, cnt = Counter(vals).most_common(1)[0]
+            if cnt >= majority and polished["fields"].get(fk) != top_val:
+                polished["fields"][fk] = top_val
+                polished_slots += 1
+
+    # 3. Strict majority polish on line_items cells among candidates with matching row count
+    w_items = polished.get("line_items") or []
+    if isinstance(w_items, list) and w_items:
+        same_len_tables = [
+            d["line_items"]
+            for _, d, _ in pool
+            if isinstance(d.get("line_items"), list) and len(d["line_items"]) == len(w_items)
+        ]
+        if len(same_len_tables) >= majority:
+            t_maj = (len(same_len_tables) // 2) + 1
+            for r_idx, row in enumerate(w_items):
+                if not isinstance(row, dict):
+                    continue
+                for col in list(row.keys()):
+                    cvals = [
+                        str(tbl[r_idx][col])
+                        for tbl in same_len_tables
+                        if isinstance(tbl[r_idx], dict) and col in tbl[r_idx] and _clean_str(tbl[r_idx][col])
+                    ]
+                    if len(cvals) >= t_maj:
+                        top_cval, ccnt = Counter(cvals).most_common(1)[0]
+                        if ccnt >= t_maj and row[col] != top_cval:
+                            row[col] = top_cval
+                            polished_slots += 1
+
+    return (
+        polished,
+        json.dumps(polished, ensure_ascii=False),
+        {
+            "n_candidates": len(raw_candidates),
+            "n_valid": len(valid),
+            "winner_idx": winner_idx,
+            "winner_score": round(scores[best_pos], 4),
+            "polished_slots": polished_slots,
+        },
+    )
