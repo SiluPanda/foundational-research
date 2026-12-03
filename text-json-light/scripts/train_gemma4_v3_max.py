@@ -113,10 +113,10 @@ LORA_R = int(os.environ.get("LORA_R", "64"))
 LORA_ALPHA = int(os.environ.get("LORA_ALPHA", "128"))
 BASE_LR = float(os.environ.get("LEARNING_RATE", "1.2e-4"))
 VISION_LR_MULT = float(os.environ.get("VISION_LR_MULT", "0.25"))
-GRPO_LR = float(os.environ.get("GRPO_LR", "1.2e-5"))
-GRPO_BETA = float(os.environ.get("GRPO_BETA", "0.04"))
+GRPO_LR = float(os.environ.get("GRPO_LR", "8e-6"))
+GRPO_BETA = float(os.environ.get("GRPO_BETA", "0.0"))
 AUGMENT_PROB = float(os.environ.get("AUGMENT_PROB", "0.55"))
-BEST_OF_N = int(os.environ.get("BEST_OF_N", "5"))
+BEST_OF_N = int(os.environ.get("BEST_OF_N", "1"))
 BEST_OF_N_TEMP = float(os.environ.get("BEST_OF_N_TEMP", "0.25"))
 
 OUT_ROOT = Path(os.environ.get("OUT_ROOT", "/content/gemma4_doc2json_v3_outputs"))
@@ -129,11 +129,11 @@ TRAINER_GRPO_DIR = OUT_ROOT / "trainer_grpo_v3"
 # Reference v1 and v2 baselines on the exact 25-doc core & 45-doc extended benchmarks
 V1_REF_25 = {
     "strict_json": 0.96,
-    "exact_f1": 0.728,
-    "soft_f1": 0.827,
-    "printed_f1": 0.952,
-    "handwritten_f1": 0.865,
-    "mixed_f1": 0.502,
+    "exact_f1": 0.7187,
+    "soft_f1": 0.8201,
+    "printed_f1": 0.9550,
+    "handwritten_f1": 0.8839,
+    "mixed_f1": 0.4227,
 }
 V2_REF_25 = {
     "strict_json": 1.0,
@@ -1410,13 +1410,13 @@ def save_v3_plots(
         w = 0.20
         plt.bar([i - 1.5 * w for i in x], v1_vals, w, label="v1 (T4 4-bit, 5 srcs)")
         plt.bar([i - 0.5 * w for i in x], v2_vals, w, label="v2 (T4 4-bit, 9 srcs)")
-        plt.bar([i + 0.5 * w for i in x], v3_g_vals, w, label="v3 Greedy (A100 BF16, 1120 tok)")
+        plt.bar([i + 0.5 * w for i in x], v3_g_vals, w, label="v3 Greedy (Full BF16, 1120 tok + GRPO)")
         plt.bar([i + 1.5 * w for i in x], v3_b_vals, w, label=f"v3 Best-of-{BEST_OF_N} Consensus")
     else:
         w = 0.26
         plt.bar([i - w for i in x], v1_vals, w, label="v1 (T4 4-bit, 5 srcs)")
         plt.bar(x, v2_vals, w, label="v2 (T4 4-bit, 9 srcs)")
-        plt.bar([i + w for i in x], v3_g_vals, w, label="v3 (A100 BF16, 1120 tok)")
+        plt.bar([i + w for i in x], v3_g_vals, w, label="v3 (Full BF16, 1120 tok + GRPO)")
     plt.xticks(x, cats, rotation=15, ha="right")
     plt.ylabel("Score (%)")
     plt.ylim(0, 108)
