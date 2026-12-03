@@ -808,6 +808,338 @@ def normalize_funsd_form(sample: dict[str, Any]) -> dict[str, Any]:
 
 
 # ---------------------------------------------------------------------------
+# v4 Real-World OOD Normalizers: WildReceipt, FinTabNet & PubTabNet HTML Tables
+# ---------------------------------------------------------------------------
+def normalize_wildreceipt(sample: dict[str, Any]) -> dict[str, Any]:
+    """Normalize a row from `podbilabs/wildreceipt-donut` (real wild photographed receipts).
+
+    Maps into the exact same unified 8-key schema & line-item vocabulary (`name`, `quantity`,
+    `price`) as `cord-v2` and `invoices-donut-data-v1` with zero label conflict.
+    """
+    raw = sample.get("ground_truth") or sample.get("gt_parse") or {}
+    parsed = json.loads(raw) if isinstance(raw, str) else raw
+    gt = parsed.get("gt_parse", parsed) if isinstance(parsed, dict) else {}
+
+    store_name = _clean_str(gt.get("Store_name_value"))
+    out = empty_schema(
+        document_type="receipt",
+        writing_style="printed",
+        title=store_name or "Receipt",
+    )
+
+    field_map = [
+        ("Store_name_value", "Store Name"),
+        ("Store_addr_value", "Store Address"),
+        ("Tel_value", "Phone"),
+        ("Date_value", "Date"),
+        ("Time_value", "Time"),
+        ("Subtotal_value", "Subtotal"),
+        ("Total_value", "Total"),
+    ]
+    for src_k, dst_k in field_map:
+        val = _clean_str(gt.get(src_k))
+        if val:
+            out["fields"][dst_k] = val
+
+    # Handle Tax_list (list of {"Tax_value": ...} or strings)
+    tax_list = gt.get("Tax_list") or []
+    if isinstance(tax_list, list):
+        taxes = []
+        for entry in tax_list:
+            tval = _clean_str(entry.get("Tax_value") if isinstance(entry, dict) else entry)
+            if tval:
+                taxes.append(tval)
+        if len(taxes) == 1:
+            out["fields"]["Tax"] = taxes[0]
+        elif len(taxes) > 1:
+            for idx, tv in enumerate(taxes, start=1):
+                out["fields"][f"Tax ({idx})"] = tv
+
+    # Handle Prod_list -> unified line_items vocabulary
+    prod_list = gt.get("Prod_list") or []
+    if isinstance(prod_list, list):
+        for entry in prod_list:
+            if not isinstance(entry, dict):
+                continue
+            item: dict[str, str] = {}
+            nm = _clean_str(entry.get("Prod_item_value"))
+            qty = _clean_str(entry.get("Prod_quantity_value"))
+            pr = _clean_str(entry.get("Prod_price_value"))
+            if nm:
+                item["name"] = nm
+            if qty:
+                item["quantity"] = qty
+            if pr:
+                item["price"] = pr
+            if item:
+                out["line_items"].append(item)
+
+    return out
+
+
+def _parse_html_table_to_grid(html_str: str) -> tuple[list[list[str]], int]:
+    """Parse an HTML `<table>` into a rectangular 2D grid, expanding colspan/rowspan cleanly.
+
+    Returns `(grid, n_thead_rows)` where `n_thead_rows` is the number of explicit `<thead>`
+    rows (0 if no `<thead>` tag is present).
+    """
+    from html.parser import HTMLParser
+
+    class _TableParser(HTMLParser):
+        def __init__(self) -> None:
+            super().__init__(convert_charrefs=True)
+            self.in_table = False
+            self.in_thead = False
+            self.in_cell = False
+            self.cell_buf: list[str] = []
+            self.cell_colspan = 1
+            self.cell_rowspan = 1
+            self.cur_row: list[tuple[str, int, int]] = []
+            self.rows: list[tuple[bool, list[tuple[str, int, int]]]] = []
+
+        def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
+            t = tag.lower()
+            if t == "table" and not self.in_table:
+                self.in_table = True
+            elif not self.in_table:
+                return
+            elif t == "thead":
+                self.in_thead = True
+            elif t == "tr":
+                self.cur_row = []
+            elif t in ("td", "th"):
+                self.in_cell = True
+                self.cell_buf = []
+                attr_d = dict(attrs)
+                try:
+                    self.cell_colspan = max(1, min(20, int(attr_d.get("colspan") or 1)))
+                except (TypeError, ValueError):
+                    self.cell_colspan = 1
+                try:
+                    self.cell_rowspan = max(1, min(20, int(attr_d.get("rowspan") or 1)))
+                except (TypeError, ValueError):
+                    self.cell_rowspan = 1
+
+        def handle_endtag(self, tag: str) -> None:
+            t = tag.lower()
+            if not self.in_table:
+                return
+            if t == "table":
+                self.in_table = False
+            elif t == "thead":
+                self.in_thead = False
+            elif t in ("td", "th") and self.in_cell:
+                txt = re.sub(r"\s+", " ", "".join(self.cell_buf)).strip()
+                self.cur_row.append((txt, self.cell_colspan, self.cell_rowspan))
+                self.in_cell = False
+                self.cell_buf = []
+            elif t == "tr" and self.cur_row:
+                self.rows.append((self.in_thead, self.cur_row))
+                self.cur_row = []
+
+        def handle_data(self, data: str) -> None:
+            if self.in_cell:
+                self.cell_buf.append(data)
+
+    parser = _TableParser()
+    parser.feed(html_str or "")
+    if not parser.rows:
+        return [], 0
+
+    grid: list[list[str]] = []
+    pending_spans: dict[tuple[int, int], str] = {}
+    n_thead = 0
+
+    for r_idx, (is_th, raw_cells) in enumerate(parser.rows):
+        if is_th:
+            n_thead = r_idx + 1
+        row_out: list[str] = []
+        c_idx = 0
+        for txt, cspan, rspan in raw_cells:
+            while (r_idx, c_idx) in pending_spans:
+                row_out.append(pending_spans.pop((r_idx, c_idx)))
+                c_idx += 1
+            for dc in range(cspan):
+                row_out.append(txt)
+                for dr in range(1, rspan):
+                    pending_spans[(r_idx + dr, c_idx + dc)] = txt
+            c_idx += cspan
+        while (r_idx, c_idx) in pending_spans:
+            row_out.append(pending_spans.pop((r_idx, c_idx)))
+            c_idx += 1
+        grid.append(row_out)
+
+    max_cols = max((len(r) for r in grid), default=0)
+    for r in grid:
+        if len(r) < max_cols:
+            r.extend([""] * (max_cols - len(r)))
+    return grid, n_thead
+
+
+def normalize_html_table_doc(
+    sample: dict[str, Any],
+    document_type: str = "financial_table",
+) -> dict[str, Any]:
+    """Normalize `apoidea/fintabnet-html` or `apoidea/pubtabnet-html` into the 8-key schema."""
+    html_str = sample.get("html_table") or ""
+    grid, n_thead = _parse_html_table_to_grid(html_str)
+    out = empty_schema(
+        document_type=document_type,
+        writing_style="printed",
+        title=None,
+    )
+    if len(grid) < 2:
+        return out
+
+    # Determine header rows: explicit <thead>, or detect 2-row merged banner headers (e.g. "Year Ended" over years)
+    if n_thead > 0 and n_thead < len(grid):
+        hdr_rows = grid[:n_thead]
+        body_rows = grid[n_thead:]
+    else:
+        # Check if row 0 is a multi-column banner (empty or unit-note col 0 + repeated spanning label across cols 1..k)
+        row0 = grid[0]
+        row1 = grid[1]
+        non_empty_r0 = [c for c in row0[1:] if c]
+        r0_c0_is_stub = (
+            not row0[0]
+            or row0[0].startswith("(")
+            or "million" in row0[0].lower()
+            or "thousand" in row0[0].lower()
+        )
+        is_two_row_hdr = (
+            len(grid) >= 3
+            and r0_c0_is_stub
+            and not row1[0]
+            and len(non_empty_r0) >= 2
+            and len(set(non_empty_r0)) < len(non_empty_r0)
+            and any(c for c in row1[1:])
+            and not any(re.search(r"^\$?\(?[\d,]+\.\d+", c) for c in row1[1:] if c)
+        )
+        if is_two_row_hdr:
+            hdr_rows = grid[:2]
+            body_rows = grid[2:]
+        else:
+            hdr_rows = grid[:1]
+            body_rows = grid[1:]
+
+    # Capture optional table unit note in top-left corner cell (e.g. "(in millions)") as title
+    top_left = " ".join(r[0] for r in hdr_rows if r and r[0]).strip()
+    if top_left and (top_left.startswith("(") or "million" in top_left.lower() or "thousand" in top_left.lower()):
+        out["title"] = top_left
+
+    n_cols = len(grid[0])
+    col_names: list[str] = []
+    seen_cols: Counter[str] = Counter()
+    for c in range(n_cols):
+        parts: list[str] = []
+        for hr in hdr_rows:
+            cell = hr[c].strip()
+            if cell and (not parts or parts[-1] != cell):
+                parts.append(cell)
+        if c == 0 and (not parts or parts[0] == out["title"]):
+            cname = "item"
+        elif parts:
+            cname = " / ".join(parts)
+        else:
+            cname = f"col_{c + 1}"
+        seen_cols[cname] += 1
+        col_names.append(cname if seen_cols[cname] == 1 else f"{cname} ({seen_cols[cname]})")
+
+    cur_section = ""
+    for row in body_rows:
+        non_empty = [(i, cell.strip()) for i, cell in enumerate(row) if cell.strip()]
+        if not non_empty:
+            continue
+        # Sub-header section row (only col 0 populated, ends with ":" or all value cols empty)
+        if len(non_empty) == 1 and non_empty[0][0] == 0:
+            cur_section = non_empty[0][1].rstrip(":").strip()
+            continue
+        item_dict: dict[str, str] = {}
+        for i, cell in non_empty:
+            val = cell
+            if i == 0 and cur_section and cur_section.lower() not in val.lower():
+                item_dict["section"] = cur_section
+            item_dict[col_names[i]] = val
+        if item_dict:
+            out["line_items"].append(item_dict)
+
+    return out
+
+
+def evaluate_sroie_zero_shot(
+    preds_raw: list[str],
+    sroie_gts: list[dict[str, str]],
+) -> dict[str, Any]:
+    """Zero-shot OOD receipt evaluator on `podbilabs/sroie-donut` (`company`, `address`, `date`, `total`).
+
+    Matches each SROIE ground-truth value against all extracted text values (`title` + `fields`
+    values) in our unified 8-key JSON output — never requiring SROIE-specific schema memorization.
+    """
+    field_names = ("company", "address", "date", "total")
+    exact_hits = {k: 0 for k in field_names}
+    soft_sums = {k: 0.0 for k in field_names}
+    counts = {k: 0 for k in field_names}
+    strict_ok = 0
+
+    for raw, gt in zip(preds_raw, sroie_gts):
+        is_strict, parsed = parse_json_output(raw)
+        if is_strict and parsed is not None:
+            strict_ok += 1
+        cand_vals: list[str] = []
+        if isinstance(parsed, dict):
+            if parsed.get("title"):
+                cand_vals.append(str(parsed["title"]))
+            if isinstance(parsed.get("fields"), dict):
+                cand_vals.extend(str(v) for v in parsed["fields"].values() if v)
+            # Also allow composite address/store candidates by joining Store Name / Store Address
+            if isinstance(parsed.get("handwritten_notes"), list):
+                cand_vals.extend(str(v) for v in parsed["handwritten_notes"] if v)
+        norm_cands = [_norm_token(c) for c in cand_vals if _norm_token(c)]
+        num_cands = [re.sub(r"[^0-9.]", "", c) for c in cand_vals if re.search(r"\d", c)]
+
+        for k in field_names:
+            g_val = _clean_str(gt.get(k))
+            if not g_val:
+                continue
+            counts[k] += 1
+            g_norm = _norm_token(g_val)
+            best_sim = 0.0
+            is_exact = False
+            if k == "total":
+                g_num = re.sub(r"[^0-9.]", "", g_val)
+                for nc in num_cands:
+                    if nc == g_num or (g_num and nc.lstrip("0") == g_num.lstrip("0")):
+                        is_exact = True
+                        best_sim = 1.0
+                        break
+                    best_sim = max(best_sim, SequenceMatcher(None, g_num, nc).ratio())
+            else:
+                for nc in norm_cands:
+                    if nc == g_norm:
+                        is_exact = True
+                        best_sim = 1.0
+                        break
+                    sim = SequenceMatcher(None, g_norm, nc).ratio()
+                    # Also handle substring containment for company/address when model adds extra branch info
+                    if g_norm in nc and len(g_norm) >= 6:
+                        sim = max(sim, len(g_norm) / max(1, len(nc)))
+                    best_sim = max(best_sim, sim)
+            if is_exact:
+                exact_hits[k] += 1
+            soft_sums[k] += best_sim
+
+    total_slots = sum(counts.values())
+    return {
+        "n_samples": len(sroie_gts),
+        "strict_json_rate": round(strict_ok / max(1, len(sroie_gts)), 4),
+        "overall_exact_acc": round(sum(exact_hits.values()) / max(1, total_slots), 4),
+        "overall_soft_acc": round(sum(soft_sums.values()) / max(1, total_slots), 4),
+        "exact_by_field": {k: round(exact_hits[k] / max(1, counts[k]), 4) for k in field_names},
+        "soft_by_field": {k: round(soft_sums[k] / max(1, counts[k]), 4) for k in field_names},
+    }
+
+
+# ---------------------------------------------------------------------------
 # Image Preparation, IAM Page Composer & Photorealistic Camera Augmentations
 # ---------------------------------------------------------------------------
 def compose_iam_note_page(
@@ -1469,6 +1801,109 @@ def reward_table_completeness(
         p_only["line_items"] = p_rows
         cell_f1 = compute_record_metrics(p_only, g_only)["soft_f1"]
         scores.append(round(-0.3 + 0.9 * (0.4 * count_ratio + 0.6 * cell_f1), 4))
+    return scores
+
+
+def _flatten_verbatim_slots(record: dict[str, Any]) -> Counter[str]:
+    """Case- and punctuation-preserving slot tokens for verbatim OCR fidelity reward."""
+    slots: list[str] = []
+    if record.get("title"):
+        slots.append(f"title::{str(record['title']).strip()}")
+    if isinstance(record.get("fields"), dict):
+        for k, v in record["fields"].items():
+            ks, vs = str(k).strip(), str(v).strip()
+            if ks and vs:
+                slots.append(f"f::{ks}={vs}")
+    if isinstance(record.get("handwritten_notes"), list):
+        for line in record["handwritten_notes"]:
+            ls = str(line).strip()
+            if ls:
+                slots.append(f"n::{ls}")
+    if isinstance(record.get("line_items"), list):
+        for item in record["line_items"]:
+            if isinstance(item, dict):
+                for k, v in item.items():
+                    ks, vs = str(k).strip(), str(v).strip()
+                    if ks and vs:
+                        slots.append(f"li::{ks}={vs}")
+    return Counter(slots)
+
+
+def reward_verbatim_preservation(
+    completions: list[Any],
+    gold_json: list[str],
+    **kwargs: Any,
+) -> list[float]:
+    """Reward exact verbatim punctuation, casing, and spelling fidelity (FUNSD/GNHK/IAM Exact F1)."""
+    scores: list[float] = []
+    for comp, g_str in zip(completions, gold_json):
+        text = _extract_completion_text(comp)
+        _, parsed = parse_json_output(text)
+        if parsed is None:
+            scores.append(-0.3)
+            continue
+        gold = json.loads(g_str) if isinstance(g_str, str) else g_str
+        g_slots = _flatten_verbatim_slots(gold)
+        p_slots = _flatten_verbatim_slots(parsed)
+        if not g_slots and not p_slots:
+            scores.append(0.2)
+            continue
+        if not g_slots or not p_slots:
+            scores.append(-0.3)
+            continue
+        overlap = sum((g_slots & p_slots).values())
+        prec = overlap / sum(p_slots.values())
+        rec = overlap / sum(g_slots.values())
+        vf1 = (2 * prec * rec / (prec + rec)) if (prec + rec) > 0 else 0.0
+        # Map [0.0, 1.0] -> [-0.3, +0.7]
+        scores.append(round(-0.3 + 1.0 * vf1, 4))
+    return scores
+
+
+def reward_conciseness_and_line_fidelity(
+    completions: list[Any],
+    gold_json: list[str],
+    **kwargs: Any,
+) -> list[float]:
+    """Reward accurate handwritten line-break counts (GNHK/IAM) and penalize extra/hallucinated form keys (FUNSD)."""
+    scores: list[float] = []
+    for comp, g_str in zip(completions, gold_json):
+        text = _extract_completion_text(comp)
+        _, parsed = parse_json_output(text)
+        if parsed is None:
+            scores.append(-0.3)
+            continue
+        gold = json.loads(g_str) if isinstance(g_str, str) else g_str
+        g_notes = gold.get("handwritten_notes") or []
+        p_notes = parsed.get("handwritten_notes") or []
+        g_fields = gold.get("fields") or {}
+        p_fields = parsed.get("fields") or {}
+
+        if g_notes and isinstance(p_notes, list):
+            gn, pn = len(g_notes), len(p_notes)
+            if pn == 0:
+                scores.append(-0.4)
+                continue
+            line_ratio = min(gn, pn) / max(gn, pn)
+            # Also check average line-by-line similarity in reading order
+            aligned_sims = [
+                SequenceMatcher(None, _norm_token(gl), _norm_token(pl)).ratio()
+                for gl, pl in zip(g_notes, p_notes)
+            ]
+            order_sim = sum(aligned_sims) / max(gn, pn)
+            scores.append(round(-0.25 + 0.75 * (0.45 * line_ratio + 0.55 * order_sim), 4))
+        elif g_fields and isinstance(p_fields, dict):
+            gn, pn = len(g_fields), len(p_fields)
+            if pn == 0:
+                scores.append(-0.4)
+                continue
+            # Specifically penalize bloated extra keys (e.g. blank form slots) while rewarding exact key count
+            ratio = min(gn, pn) / max(gn, pn)
+            over_pen = max(0.0, (pn - gn) / max(1, gn))
+            val = -0.2 + 0.65 * ratio - 0.25 * min(1.0, over_pen)
+            scores.append(round(max(-0.4, min(0.45, val)), 4))
+        else:
+            scores.append(0.15)
     return scores
 
 
