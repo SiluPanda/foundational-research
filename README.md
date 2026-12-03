@@ -8,7 +8,7 @@ Independent open-source experiments, fine-tuning pipelines, notebooks, and evalu
 
 | Project | Base Model | Weights (Hugging Face) | Highlights |
 | :--- | :--- | :--- | :--- |
-| **[`text-json-light/`](./text-json-light/)** | Gemma 4 E4B (`unsloth/gemma-4-E4B-it`) | [`silupanda/foundational-research-text-json-light`](https://huggingface.co/silupanda/foundational-research-text-json-light) | Printed + handwritten + smartphone-photo + fax + table Document-to-JSON specialist (`r=32` rsLoRA + Diff-LR + Stage-2 Verifiable-Reward Vision GRPO + Fast-Path XGrammar JSON decoding; **100% strict JSON**, **97.5% handwritten F1**, **96.0% printed F1**, **88.9% overall core Soft F1**) |
+| **[`text-json-light/`](./text-json-light/)** | Gemma 4 E4B (`unsloth/gemma-4-E4B-it`) | [`silupanda/foundational-research-text-json-light`](https://huggingface.co/silupanda/foundational-research-text-json-light) | **v3 Maximum-Accuracy** printed, handwritten, smartphone-photo, fax, stamped, fine-print, rotated & table Document-to-JSON specialist (Full BF16 `r=64` rsLoRA, `1,120` Gemma 4 vision tokens, 13 datasets + Stage-2 Hard-Mined 6-Reward Vision GRPO; **100% strict JSON with 0/65 fallbacks**, **95.39% 13-source Soft F1**, **93.50% 45-doc Soft F1**, **92.32% 25-doc core Soft F1**, **98.56% handwritten**, **98.80% printed**, **71.48% FUNSD**) |
 
 ## License
 
