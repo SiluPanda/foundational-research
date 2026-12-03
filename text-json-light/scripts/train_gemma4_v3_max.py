@@ -226,9 +226,9 @@ def select_hardware_profile() -> dict[str, Any]:
             "train_gnhk": 260,
             "sft_epochs": 2.0,
             "sft_max_steps": -1,
-            "grpo_steps": 40,
+            "grpo_steps": 30,
             "grpo_num_generations": 4,
-            "grpo_max_completion": 896,
+            "grpo_max_completion": 768,
             "grpo_image_side": 1024,
             "grpo_soft_tokens": 560,
         }
@@ -1146,22 +1146,18 @@ def run_stage2_grpo(
     if hasattr(processor, "image_processor") and hasattr(processor.image_processor, "max_soft_tokens"):
         processor.image_processor.max_soft_tokens = profile["grpo_soft_tokens"]
 
-    # 1. Hard-example mining over clean (unaugmented) training candidates from hard sources
-    grpo_char_cap = min(2800, int(profile["grpo_max_completion"] * 2.5))
-    priority_sources = [
-        "complex_gridline_table",
-        "mixed_scanned_form",
-        "gnhk_camera_handwriting",
-        "degraded_bad_scan",
-        "fax_handwritten_form",
-        "printed_invoice",
-        "printed_receipt",
-        "fine_print_document",
-        "invoice_totals_hard",
-        "rotated_document",
-        "stamped_document",
-        "iam_handwritten_note",
-    ]
+    # 1. Hard-example mining focused on highest-headroom sources (FUNSD, GNHK, Fax, Receipts, Invoices, IAM)
+    grpo_char_cap = min(2200, int(profile["grpo_max_completion"] * 2.4))
+    priority_caps = {
+        "mixed_scanned_form": 28,
+        "gnhk_camera_handwriting": 24,
+        "fax_handwritten_form": 14,
+        "printed_receipt": 12,
+        "printed_invoice": 12,
+        "iam_handwritten_note": 10,
+        "degraded_bad_scan": 8,
+        "complex_gridline_table": 8,
+    }
     by_src: dict[str, list[dict]] = defaultdict(list)
     for r in train_recs:
         if r.get("is_augmented"):
@@ -1170,10 +1166,9 @@ def run_stage2_grpo(
             by_src[r["source"]].append(r)
 
     mining_pool: list[dict] = []
-    for src in priority_sources:
+    for src, cap in priority_caps.items():
         grp = list(by_src.get(src, []))
         random.Random(SEED + 303).shuffle(grp)
-        cap = 22 if src in ("complex_gridline_table", "mixed_scanned_form", "gnhk_camera_handwriting", "degraded_bad_scan") else 12
         mining_pool.extend(grp[:cap])
 
     print(f"[HARD-EXAMPLE MINING] Scoring {len(mining_pool)} candidate training docs with Stage-1 SFT...", flush=True)
@@ -1238,6 +1233,14 @@ def run_stage2_grpo(
     torch.cuda.empty_cache()
     FastVisionModel.for_training(model)
 
+    # Guarantee LoRA adapter parameters are trainable when reloaded from saved Stage-1 adapter dir
+    for pname, param in model.named_parameters():
+        if "lora_" in pname:
+            param.requires_grad_(True)
+    grpo_trainable = sum(p.numel() for p in model.parameters() if p.requires_grad)
+    print(f"[GRPO TRAINABLE] {grpo_trainable:,} trainable LoRA parameters active", flush=True)
+    assert grpo_trainable > 0, "No trainable parameters found for Stage-2 GRPO!"
+
     num_gen = profile["grpo_num_generations"]
     # Keep per_device_train_batch_size=1 and grad_accum=4 (divisible by num_gen=4)
     grpo_kwargs: dict[str, Any] = dict(
@@ -1270,12 +1273,17 @@ def run_stage2_grpo(
         output_dir=str(TRAINER_GRPO_DIR),
     )
 
-    # Pass chat_template_kwargs={"enable_thinking": False} if supported by TRL
+    # Filter grpo_kwargs against installed TRL GRPOConfig signature (e.g., max_prompt_length removed in newer TRL)
     import inspect
 
     cfg_params = set(inspect.signature(GRPOConfig.__init__).parameters.keys())
     if "chat_template_kwargs" in cfg_params:
         grpo_kwargs["chat_template_kwargs"] = {"enable_thinking": False}
+    dropped_keys = [k for k in list(grpo_kwargs.keys()) if k not in cfg_params]
+    for k in dropped_keys:
+        grpo_kwargs.pop(k)
+    if dropped_keys:
+        print(f"[GRPO CONFIG] Filtered unsupported TRL kwargs: {dropped_keys}", flush=True)
 
     grpo_args = GRPOConfig(**grpo_kwargs)
 
