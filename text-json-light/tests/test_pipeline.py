@@ -13,22 +13,27 @@ from doc2json_pipeline import (
     REQUIRED_TOP_LEVEL_KEYS,
     compute_record_metrics,
     evaluate_batch,
+    evaluate_sroie_zero_shot,
     has_extracted_content,
     normalize_bad_scan,
     normalize_cord_receipt,
     normalize_funsd_form,
     normalize_gnhk_page,
     normalize_handwritten_form,
+    normalize_html_table_doc,
     normalize_hyperbots_printed_doc,
     normalize_iam_handwritten_note,
     normalize_printed_invoice,
     normalize_table_gridlines,
+    normalize_wildreceipt,
     reward_arithmetic_consistency,
+    reward_conciseness_and_line_fidelity,
     reward_exact_numbers,
     reward_extraction_f1,
     reward_json_schema,
     reward_no_column_duplication,
     reward_table_completeness,
+    reward_verbatim_preservation,
     select_best_of_n_consensus,
 )
 
@@ -298,6 +303,118 @@ class TestDoc2JsonV2Pipeline(unittest.TestCase):
         self.assertEqual(doc["fields"]["Invoice No."], "INV-41575")
         self.assertEqual(doc["fields"]["Total"], "$20.00")
         self.assertEqual(meta["n_valid"], 5)
+
+    def test_normalize_wildreceipt(self):
+        sample = {
+            "ground_truth": json.dumps(
+                {
+                    "gt_parse": {
+                        "Store_name_value": "SHIEKH SHOES LLC",
+                        "Store_addr_value": "2039 Westminster mall",
+                        "Tel_value": "714-899-4822",
+                        "Date_value": "6-19-02",
+                        "Prod_list": [
+                            {"Prod_item_value": "A FRC1MID", "Prod_quantity_value": "1", "Prod_price_value": "79.97"}
+                        ],
+                        "Tax_list": [{"Tax_value": "6.20"}],
+                        "Total_value": "$ 86.17",
+                    }
+                }
+            )
+        }
+        out = normalize_wildreceipt(sample)
+        self.assertEqual(out["document_type"], "receipt")
+        self.assertEqual(out["writing_style"], "printed")
+        self.assertEqual(out["title"], "SHIEKH SHOES LLC")
+        self.assertEqual(out["fields"]["Tax"], "6.20")
+        self.assertEqual(out["fields"]["Total"], "$ 86.17")
+        self.assertEqual(len(out["line_items"]), 1)
+        self.assertEqual(out["line_items"][0]["name"], "A FRC1MID")
+        self.assertEqual(out["line_items"][0]["price"], "79.97")
+
+    def test_normalize_html_table_doc_colspan_and_sections(self):
+        html = """
+        <table>
+          <tr><td>(in millions)</td><td colspan="2">Year Ended</td></tr>
+          <tr><td></td><td>2017</td><td>2016</td></tr>
+          <tr><td>Operating results:</td><td></td><td></td></tr>
+          <tr><td>Revenue</td><td>$1,200</td><td>$1,050</td></tr>
+          <tr><td>Net income</td><td>$180</td><td>$(45)</td></tr>
+        </table>
+        """
+        out = normalize_html_table_doc({"html_table": html}, document_type="financial_table")
+        self.assertEqual(out["document_type"], "financial_table")
+        self.assertEqual(out["title"], "(in millions)")
+        self.assertEqual(len(out["line_items"]), 2)
+        self.assertEqual(out["line_items"][0]["section"], "Operating results")
+        self.assertEqual(out["line_items"][0]["item"], "Revenue")
+        self.assertEqual(out["line_items"][0]["Year Ended / 2017"], "$1,200")
+        self.assertEqual(out["line_items"][1]["Year Ended / 2016"], "$(45)")
+
+    def test_evaluate_sroie_zero_shot(self):
+        gts = [{"company": "ACME MART", "address": "123 MAIN ST", "date": "12/05/2020", "total": "45.50"}]
+        pred = json.dumps(
+            {
+                "document_type": "receipt",
+                "writing_style": "printed",
+                "title": "ACME MART",
+                "fields": {"Store Address": "123 MAIN ST", "Date": "12/05/2020", "Total": "$45.50"},
+                "line_items": [{"name": "Coffee", "price": "45.50"}],
+                "checkboxes": {},
+                "signatures": [],
+                "handwritten_notes": [],
+            }
+        )
+        res = evaluate_sroie_zero_shot([pred], gts)
+        self.assertEqual(res["strict_json_rate"], 1.0)
+        self.assertEqual(res["overall_exact_acc"], 1.0)
+        self.assertEqual(res["overall_soft_acc"], 1.0)
+
+    def test_v4_rewards_verbatim_and_conciseness_line_fidelity(self):
+        gold_form = {
+            "document_type": "scanned_form",
+            "writing_style": "mixed",
+            "title": "Form",
+            "fields": {"ACCT. NO.": "1234", "DEPT. NO.": "56"},
+            "line_items": [],
+            "checkboxes": {},
+            "signatures": [],
+            "handwritten_notes": [],
+        }
+        exact_form = dict(gold_form)
+        punct_drop_bloat = dict(
+            gold_form,
+            fields={"ACCT NO.": "1234", "DEPT NO.": "56", "DATE (4)": "", "DATE (5)": "x", "DATE (6)": "y"},
+        )
+        rv = reward_verbatim_preservation(
+            [json.dumps(exact_form), json.dumps(punct_drop_bloat)],
+            [json.dumps(gold_form), json.dumps(gold_form)],
+        )
+        self.assertAlmostEqual(rv[0], 0.7)
+        self.assertLess(rv[1], rv[0])
+
+        rc = reward_conciseness_and_line_fidelity(
+            [json.dumps(exact_form), json.dumps(punct_drop_bloat)],
+            [json.dumps(gold_form), json.dumps(gold_form)],
+        )
+        self.assertGreater(rc[0], rc[1])
+
+        gold_hw = {
+            "document_type": "handwritten_note",
+            "writing_style": "handwritten",
+            "title": None,
+            "fields": {},
+            "line_items": [],
+            "checkboxes": {},
+            "signatures": [],
+            "handwritten_notes": ["Line one", "Line two", "Line three"],
+        }
+        merged_hw = dict(gold_hw, handwritten_notes=["Line one Line two Line three"])
+        rc_hw = reward_conciseness_and_line_fidelity(
+            [json.dumps(gold_hw), json.dumps(merged_hw)],
+            [json.dumps(gold_hw), json.dumps(gold_hw)],
+        )
+        self.assertGreater(rc_hw[0], rc_hw[1])
 
 
 if __name__ == "__main__":
