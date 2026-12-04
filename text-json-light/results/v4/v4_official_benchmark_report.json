@@ -1,0 +1,376 @@
+{
+  "hardware_profile": {
+    "tier": "A100/H100-80GB",
+    "load_in_4bit": false,
+    "warm_start_repo": "",
+    "base_lr": 0.00012,
+    "max_soft_tokens": 1120,
+    "max_image_side": 1408,
+    "max_seq_length": 4096,
+    "max_json_chars": 4000,
+    "batch_size": 2,
+    "grad_accum": 8,
+    "train_inv": 425,
+    "train_cord": 800,
+    "train_iam": 420,
+    "train_gnhk": 515,
+    "train_wildreceipt": 650,
+    "train_fintabnet": 450,
+    "train_pubtabnet": 350,
+    "sft_epochs": 2.5,
+    "sft_max_steps": -1,
+    "grpo_steps": 72,
+    "grpo_num_generations": 6,
+    "grpo_max_completion": 1024,
+    "grpo_image_side": 1408,
+    "grpo_soft_tokens": 1120,
+    "official_gnhk_max": 100,
+    "official_ood_max": 50,
+    "gpu_name": "NVIDIA A100-SXM4-80GB",
+    "vram_gb": 79.25,
+    "compute_capability": "sm_80",
+    "bf16_supported": true
+  },
+  "v3_published_repo": "silupanda/foundational-research-text-json-light",
+  "v4_adapter_path": "/content/gemma4_doc2json_v4_outputs/v4_final_winner_lora",
+  "v3_aggregate": {
+    "structured_docs": 423,
+    "weighted_soft_f1": 0.6432,
+    "weighted_exact_f1": 0.5276,
+    "weighted_strict_json": 0.9882,
+    "sroie_zero_shot_soft_acc": 0.5399,
+    "sroie_zero_shot_exact_acc": 0.305
+  },
+  "v4_aggregate": {
+    "structured_docs": 423,
+    "weighted_soft_f1": 0.8753,
+    "weighted_exact_f1": 0.7405,
+    "weighted_strict_json": 0.9835,
+    "sroie_zero_shot_soft_acc": 0.8611,
+    "sroie_zero_shot_exact_acc": 0.675
+  },
+  "v3_by_split": {
+    "cord_official_test": {
+      "n_samples": 100,
+      "strict_json_rate": 1.0,
+      "parseable_json_rate": 1.0,
+      "schema_adherence_rate": 1.0,
+      "writing_style_accuracy": 1.0,
+      "overall_exact_f1": 0.9212,
+      "overall_soft_f1": 0.9601,
+      "exact_f1_by_writing_style": {
+        "printed": 0.9212
+      },
+      "soft_f1_by_writing_style": {
+        "printed": 0.9601
+      },
+      "soft_f1_by_source": {
+        "printed_receipt": 0.9601
+      },
+      "xgrammar_fallbacks": 0,
+      "eval_seconds": 362.3
+    },
+    "funsd_official_test": {
+      "n_samples": 47,
+      "strict_json_rate": 0.9574,
+      "parseable_json_rate": 0.9574,
+      "schema_adherence_rate": 0.9574,
+      "writing_style_accuracy": 0.9574,
+      "overall_exact_f1": 0.5101,
+      "overall_soft_f1": 0.6685,
+      "exact_f1_by_writing_style": {
+        "mixed": 0.5101
+      },
+      "soft_f1_by_writing_style": {
+        "mixed": 0.6685
+      },
+      "soft_f1_by_source": {
+        "mixed_scanned_form": 0.6685
+      },
+      "xgrammar_fallbacks": 5,
+      "eval_seconds": 360.4
+    },
+    "invoices_official_test": {
+      "n_samples": 26,
+      "strict_json_rate": 1.0,
+      "parseable_json_rate": 1.0,
+      "schema_adherence_rate": 1.0,
+      "writing_style_accuracy": 1.0,
+      "overall_exact_f1": 0.94,
+      "overall_soft_f1": 0.9922,
+      "exact_f1_by_writing_style": {
+        "printed": 0.94
+      },
+      "soft_f1_by_writing_style": {
+        "printed": 0.9922
+      },
+      "soft_f1_by_source": {
+        "printed_invoice": 0.9922
+      },
+      "xgrammar_fallbacks": 0,
+      "eval_seconds": 260.8
+    },
+    "gnhk_official_test": {
+      "n_samples": 100,
+      "strict_json_rate": 0.98,
+      "parseable_json_rate": 0.98,
+      "schema_adherence_rate": 0.98,
+      "writing_style_accuracy": 0.98,
+      "overall_exact_f1": 0.6062,
+      "overall_soft_f1": 0.8943,
+      "exact_f1_by_writing_style": {
+        "handwritten": 0.6062
+      },
+      "soft_f1_by_writing_style": {
+        "handwritten": 0.8943
+      },
+      "soft_f1_by_source": {
+        "gnhk_camera_handwriting": 0.8943
+      },
+      "xgrammar_fallbacks": 2,
+      "eval_seconds": 397.6
+    },
+    "wildreceipt_official_test": {
+      "n_samples": 50,
+      "strict_json_rate": 1.0,
+      "parseable_json_rate": 1.0,
+      "schema_adherence_rate": 1.0,
+      "writing_style_accuracy": 1.0,
+      "overall_exact_f1": 0.3984,
+      "overall_soft_f1": 0.5197,
+      "exact_f1_by_writing_style": {
+        "printed": 0.3984
+      },
+      "soft_f1_by_writing_style": {
+        "printed": 0.5197
+      },
+      "soft_f1_by_source": {
+        "real_wild_receipt": 0.5197
+      },
+      "xgrammar_fallbacks": 0,
+      "eval_seconds": 279.6
+    },
+    "fintabnet_official_val": {
+      "n_samples": 50,
+      "strict_json_rate": 1.0,
+      "parseable_json_rate": 1.0,
+      "schema_adherence_rate": 1.0,
+      "writing_style_accuracy": 0.8,
+      "overall_exact_f1": 0.0171,
+      "overall_soft_f1": 0.0207,
+      "exact_f1_by_writing_style": {
+        "printed": 0.0171
+      },
+      "soft_f1_by_writing_style": {
+        "printed": 0.0207
+      },
+      "soft_f1_by_source": {
+        "real_sec_financial_table": 0.0207
+      },
+      "xgrammar_fallbacks": 0,
+      "eval_seconds": 246.4
+    },
+    "pubtabnet_official_val": {
+      "n_samples": 50,
+      "strict_json_rate": 0.98,
+      "parseable_json_rate": 0.98,
+      "schema_adherence_rate": 0.98,
+      "writing_style_accuracy": 0.6,
+      "overall_exact_f1": 0.0249,
+      "overall_soft_f1": 0.0477,
+      "exact_f1_by_writing_style": {
+        "printed": 0.0249
+      },
+      "soft_f1_by_writing_style": {
+        "printed": 0.0477
+      },
+      "soft_f1_by_source": {
+        "real_scientific_table": 0.0477
+      },
+      "xgrammar_fallbacks": 4,
+      "eval_seconds": 352.3
+    },
+    "sroie_zero_shot_test": {
+      "n_samples": 50,
+      "strict_json_rate": 1.0,
+      "overall_exact_acc": 0.305,
+      "overall_soft_acc": 0.5399,
+      "exact_by_field": {
+        "company": 0.02,
+        "address": 0.08,
+        "date": 0.2,
+        "total": 0.92
+      },
+      "soft_by_field": {
+        "company": 0.2286,
+        "address": 0.3161,
+        "date": 0.6385,
+        "total": 0.9766
+      },
+      "xgrammar_fallbacks": 0,
+      "eval_seconds": 316.8
+    }
+  },
+  "v4_by_split": {
+    "cord_official_test": {
+      "n_samples": 100,
+      "strict_json_rate": 1.0,
+      "parseable_json_rate": 1.0,
+      "schema_adherence_rate": 1.0,
+      "writing_style_accuracy": 1.0,
+      "overall_exact_f1": 0.9252,
+      "overall_soft_f1": 0.9605,
+      "exact_f1_by_writing_style": {
+        "printed": 0.9252
+      },
+      "soft_f1_by_writing_style": {
+        "printed": 0.9605
+      },
+      "soft_f1_by_source": {
+        "printed_receipt": 0.9605
+      },
+      "xgrammar_fallbacks": 0,
+      "eval_seconds": 378.4
+    },
+    "funsd_official_test": {
+      "n_samples": 47,
+      "strict_json_rate": 1.0,
+      "parseable_json_rate": 1.0,
+      "schema_adherence_rate": 1.0,
+      "writing_style_accuracy": 1.0,
+      "overall_exact_f1": 0.5522,
+      "overall_soft_f1": 0.7105,
+      "exact_f1_by_writing_style": {
+        "mixed": 0.5522
+      },
+      "soft_f1_by_writing_style": {
+        "mixed": 0.7105
+      },
+      "soft_f1_by_source": {
+        "mixed_scanned_form": 0.7105
+      },
+      "xgrammar_fallbacks": 4,
+      "eval_seconds": 309.3
+    },
+    "invoices_official_test": {
+      "n_samples": 26,
+      "strict_json_rate": 1.0,
+      "parseable_json_rate": 1.0,
+      "schema_adherence_rate": 1.0,
+      "writing_style_accuracy": 1.0,
+      "overall_exact_f1": 0.9373,
+      "overall_soft_f1": 0.9844,
+      "exact_f1_by_writing_style": {
+        "printed": 0.9373
+      },
+      "soft_f1_by_writing_style": {
+        "printed": 0.9844
+      },
+      "soft_f1_by_source": {
+        "printed_invoice": 0.9844
+      },
+      "xgrammar_fallbacks": 0,
+      "eval_seconds": 258.2
+    },
+    "gnhk_official_test": {
+      "n_samples": 100,
+      "strict_json_rate": 0.96,
+      "parseable_json_rate": 0.96,
+      "schema_adherence_rate": 0.96,
+      "writing_style_accuracy": 0.96,
+      "overall_exact_f1": 0.5939,
+      "overall_soft_f1": 0.8795,
+      "exact_f1_by_writing_style": {
+        "handwritten": 0.5939
+      },
+      "soft_f1_by_writing_style": {
+        "handwritten": 0.8795
+      },
+      "soft_f1_by_source": {
+        "gnhk_camera_handwriting": 0.8795
+      },
+      "xgrammar_fallbacks": 4,
+      "eval_seconds": 496.7
+    },
+    "wildreceipt_official_test": {
+      "n_samples": 50,
+      "strict_json_rate": 1.0,
+      "parseable_json_rate": 1.0,
+      "schema_adherence_rate": 1.0,
+      "writing_style_accuracy": 1.0,
+      "overall_exact_f1": 0.6964,
+      "overall_soft_f1": 0.8566,
+      "exact_f1_by_writing_style": {
+        "printed": 0.6964
+      },
+      "soft_f1_by_writing_style": {
+        "printed": 0.8566
+      },
+      "soft_f1_by_source": {
+        "real_wild_receipt": 0.8566
+      },
+      "xgrammar_fallbacks": 0,
+      "eval_seconds": 262.6
+    },
+    "fintabnet_official_val": {
+      "n_samples": 50,
+      "strict_json_rate": 1.0,
+      "parseable_json_rate": 1.0,
+      "schema_adherence_rate": 1.0,
+      "writing_style_accuracy": 1.0,
+      "overall_exact_f1": 0.874,
+      "overall_soft_f1": 0.9303,
+      "exact_f1_by_writing_style": {
+        "printed": 0.874
+      },
+      "soft_f1_by_writing_style": {
+        "printed": 0.9303
+      },
+      "soft_f1_by_source": {
+        "real_sec_financial_table": 0.9303
+      },
+      "xgrammar_fallbacks": 0,
+      "eval_seconds": 442.5
+    },
+    "pubtabnet_official_val": {
+      "n_samples": 50,
+      "strict_json_rate": 0.94,
+      "parseable_json_rate": 0.94,
+      "schema_adherence_rate": 0.94,
+      "writing_style_accuracy": 0.94,
+      "overall_exact_f1": 0.6499,
+      "overall_soft_f1": 0.7584,
+      "exact_f1_by_writing_style": {
+        "printed": 0.6499
+      },
+      "soft_f1_by_writing_style": {
+        "printed": 0.7584
+      },
+      "soft_f1_by_source": {
+        "real_scientific_table": 0.7584
+      },
+      "xgrammar_fallbacks": 4,
+      "eval_seconds": 711.6
+    },
+    "sroie_zero_shot_test": {
+      "n_samples": 50,
+      "strict_json_rate": 1.0,
+      "overall_exact_acc": 0.675,
+      "overall_soft_acc": 0.8611,
+      "exact_by_field": {
+        "company": 0.46,
+        "address": 0.48,
+        "date": 0.92,
+        "total": 0.84
+      },
+      "soft_by_field": {
+        "company": 0.6326,
+        "address": 0.8921,
+        "date": 0.9644,
+        "total": 0.9554
+      },
+      "xgrammar_fallbacks": 0,
+      "eval_seconds": 250.5
+    }
+  }
+}
