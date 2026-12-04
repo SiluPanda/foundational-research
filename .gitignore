@@ -21,6 +21,8 @@ trainer_v2_grpo/
 unsloth_compiled_cache/
 v3_*_bf16/
 v3_*_lora/
+v4_*_bf16/
+v4_*_lora/
 results/v3_stage1_backup/
 
 # Secrets / local tokens
