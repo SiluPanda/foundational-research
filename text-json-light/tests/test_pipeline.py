@@ -416,6 +416,211 @@ class TestDoc2JsonV2Pipeline(unittest.TestCase):
         )
         self.assertGreater(rc_hw[0], rc_hw[1])
 
+    def test_v5_html_table_rowspan_and_br_fixes(self):
+        # Exact reproduction of DOC #76 (rowspan=2 on col 0 + colspan=2 on Kappa without <thead>)
+        # and DOC #75 (<br/> inside multi-line TNM cell)
+        html = """
+        <table>
+          <tr>
+            <td rowspan="2">Questions with categorical responses</td>
+            <td colspan="2">Kappa</td>
+          </tr>
+          <tr>
+            <td>Present study</td>
+            <td>King et al. 2001</td>
+          </tr>
+          <tr>
+            <td>Q1. Belief system</td>
+            <td>0.73<br/>(0.68-0.78)</td>
+            <td>0.79</td>
+          </tr>
+        </table>
+        """
+        v5_out = normalize_html_table_doc({"html_table": html}, document_type="scientific_table", legacy_v4=False)
+        self.assertEqual(len(v5_out["line_items"]), 1)
+        self.assertEqual(v5_out["line_items"][0]["Questions with categorical responses"], "Q1. Belief system")
+        self.assertEqual(v5_out["line_items"][0]["Kappa / Present study"], "0.73 (0.68-0.78)")
+        self.assertEqual(v5_out["line_items"][0]["Kappa / King et al. 2001"], "0.79")
+
+        leg_out = normalize_html_table_doc({"html_table": html}, document_type="scientific_table", legacy_v4=True)
+        self.assertEqual(len(leg_out["line_items"]), 2)
+
+    def test_v5_prepare_image_area_budget_preserves_tall_receipts(self):
+        from PIL import Image
+        from doc2json_pipeline import prepare_image_v5
+
+        tall_receipt = Image.new("RGB", (750, 2400), (255, 255, 255))
+        kept = prepare_image_v5(tall_receipt, max_pixels=2_580_480)
+        self.assertEqual(kept.size, (750, 2400))
+
+        huge_scan = Image.new("RGB", (3000, 4000), (255, 255, 255))
+        scaled = prepare_image_v5(huge_scan, max_pixels=2_580_480)
+        self.assertLessEqual(scaled.size[0] * scaled.size[1], 2_590_000)
+        self.assertGreater(scaled.size[0], 1350)
+
+    def test_v5_funsd_plus_blank_masking_and_leak_guard(self):
+        from PIL import Image
+        from doc2json_pipeline import (
+            build_spatial_grounded_view,
+            extract_funsd_word_tokens,
+            is_leak_free_from_test,
+            make_blank_masked_form_view,
+            normalize_funsd_plus_form,
+        )
+
+        sample = {
+            "words": ["FAX", "SHEET", "TO:", "Mark", "Berlind", "DATE:", "July", "24,", "1998", "PAGES:"],
+            "bboxes": [
+                [100, 10, 140, 30], [145, 10, 200, 30],
+                [20, 60, 50, 80], [60, 60, 100, 80], [105, 60, 160, 80],
+                [20, 100, 65, 120], [75, 100, 110, 120], [115, 100, 140, 120], [145, 100, 185, 120],
+                [20, 140, 80, 160],
+            ],
+            "labels": [1, 1, 2, 3, 3, 2, 3, 3, 3, 2],
+            "grouped_words": [[0, 1], [2], [3, 4], [5], [6, 7, 8], [9]],
+            "linked_groups": [[0], [1, 2], [3, 4], [5]],
+        }
+        target, boxes = normalize_funsd_plus_form(sample)
+        self.assertEqual(target["title"], "FAX SHEET")
+        self.assertEqual(target["fields"]["TO"], "Mark Berlind")
+        self.assertEqual(target["fields"]["DATE"], "July 24, 1998")
+        self.assertNotIn("PAGES", target["fields"])
+
+        img = Image.new("RGB", (240, 200), (248, 248, 245))
+        masked = make_blank_masked_form_view(img, target, boxes, random.Random(42), erase_fraction=0.5)
+        self.assertIsNotNone(masked)
+        _, masked_target = masked
+        self.assertEqual(len(masked_target["fields"]), 1)
+
+        grounded = build_spatial_grounded_view(img, target, boxes)
+        self.assertIsNotNone(grounded)
+        _, g_json = grounded
+        self.assertIn("TO", g_json["grounded_fields"])
+        self.assertEqual(len(g_json["grounded_fields"]["TO"]["bbox_2d"]), 4)
+
+        toks = extract_funsd_word_tokens(sample)
+        self.assertFalse(is_leak_free_from_test(toks, [toks]))
+        other_toks = extract_funsd_word_tokens(["completely", "different", "purchase", "requisition", "laboratory"])
+        self.assertTrue(is_leak_free_from_test(toks, [other_toks]))
+
+    def test_v5_xfund_multilingual_unicode_metrics(self):
+        from doc2json_pipeline import normalize_xfund_multilingual_form
+
+        doc = {
+            "document": [
+                {"id": 0, "label": "header", "text": "申請書", "box": [100, 10, 200, 40], "linking": []},
+                {"id": 1, "label": "question", "text": "氏名：", "box": [20, 60, 80, 85], "linking": [[1, 2]]},
+                {"id": 2, "label": "answer", "text": "山田 太郎", "box": [90, 60, 180, 85], "linking": [[1, 2]]},
+                {"id": 3, "label": "question", "text": "Geschäftsnummer:", "box": [20, 100, 150, 125], "linking": [[3, 4]]},
+                {"id": 4, "label": "answer", "text": "München-42", "box": [160, 100, 260, 125], "linking": [[3, 4]]},
+            ]
+        }
+        out = normalize_xfund_multilingual_form(doc, lang="ja")
+        self.assertEqual(out["title"], "申請書")
+        self.assertEqual(out["fields"]["氏名"], "山田 太郎")
+        self.assertEqual(out["fields"]["Geschäftsnummer"], "München-42")
+
+        wrong_cjk = json.loads(json.dumps(out))
+        wrong_cjk["fields"]["氏名"] = "佐藤 花子"
+        m_exact = compute_record_metrics(out, out)
+        m_wrong = compute_record_metrics(wrong_cjk, out)
+        self.assertEqual(m_exact["exact_f1"], 1.0)
+        self.assertLess(m_wrong["exact_f1"], 1.0)
+
+    def test_v5_custom_schema_mall_receipt_and_sroie_schema(self):
+        from doc2json_pipeline import (
+            build_custom_schema_view,
+            evaluate_custom_schema_sroie,
+            normalize_mall_receipt_custom,
+        )
+
+        mall_row = {
+            "ground_truth": json.dumps(
+                {"gt_parse": {"shop_name": "西贝莜面村", "paid_at": "2023-06-26 12:28:13", "order_id": "2306260143"}}
+            )
+        }
+        res = normalize_mall_receipt_custom(mall_row)
+        self.assertIsNotNone(res)
+        prompt, target = res
+        self.assertIn("JSON Template:", prompt)
+        self.assertEqual(target["shop_name"], "西贝莜面村")
+        self.assertIsNone(target["price"])
+        self.assertIsNone(target["paid_type"])
+
+        rec8 = {
+            "document_type": "invoice",
+            "writing_style": "printed",
+            "title": "Invoice",
+            "fields": {"Invoice No": "INV-9", "Total": "$50.00"},
+            "line_items": [{"name": "Pen", "price": "$25.00"}, {"name": "Book", "price": "$25.00"}],
+            "checkboxes": {},
+            "signatures": [],
+            "handwritten_notes": [],
+        }
+        cs = build_custom_schema_view(rec8, random.Random(7))
+        self.assertIsNotNone(cs)
+        _, cs_target = cs
+        self.assertTrue(any(v is None for v in cs_target.values()))
+
+        sroie_gt = [{"company": "UNIHAKKA", "address": "12 JALAN TAMPOI", "date": "19/05/2018", "total": "8.50"}]
+        sroie_pred = [json.dumps({"company": "UNIHAKKA", "address": "12 JALAN TAMPOI", "date": "19/05/2018", "total": "RM 8.50"})]
+        ev = evaluate_custom_schema_sroie(sroie_pred, sroie_gt)
+        self.assertEqual(ev["overall_exact_acc"], 1.0)
+
+    def test_v5_multipage_dpo_negatives_and_multigrpo(self):
+        from PIL import Image
+        from doc2json_pipeline import (
+            compose_multipage_stitched_invoice,
+            generate_hard_negative_json,
+            make_v5_multigrpo_reward_fn,
+            reward_olmocr_unit_tests,
+        )
+
+        r1 = {
+            "image": Image.new("RGB", (600, 800), (255, 255, 255)),
+            "target": {
+                "document_type": "invoice",
+                "writing_style": "printed",
+                "title": "Invoice",
+                "fields": {"Invoice No": "101"},
+                "line_items": [{"name": "Item 1", "price": "10.00"}],
+                "checkboxes": {},
+                "signatures": [],
+                "handwritten_notes": [],
+            },
+        }
+        r2 = {
+            "image": Image.new("RGB", (600, 800), (255, 255, 255)),
+            "target": {
+                "document_type": "invoice",
+                "writing_style": "printed",
+                "title": "Invoice",
+                "fields": {"Total": "30.00"},
+                "line_items": [{"name": "Item 2", "price": "20.00"}],
+                "checkboxes": {},
+                "signatures": ["Jane Doe"],
+                "handwritten_notes": [],
+            },
+        }
+        mp = compose_multipage_stitched_invoice(r1, r2)
+        self.assertIsNotNone(mp)
+        self.assertEqual(len(mp["target"]["line_items"]), 2)
+        self.assertEqual(mp["target"]["fields"]["Total"], "30.00")
+
+        neg_str = generate_hard_negative_json(mp["target"], random.Random(123))
+        self.assertIsNotNone(neg_str)
+        self.assertNotEqual(neg_str, json.dumps(mp["target"], ensure_ascii=False))
+
+        good_s = json.dumps(mp["target"], ensure_ascii=False)
+        ut = reward_olmocr_unit_tests([good_s, neg_str], [good_s, good_s])
+        self.assertEqual(ut[0], 1.0)
+        self.assertLess(ut[1], ut[0])
+
+        mgrpo = make_v5_multigrpo_reward_fn(num_generations=2)
+        m_scores = mgrpo([good_s, neg_str], [good_s, good_s])
+        self.assertEqual(len(m_scores), 2)
+        self.assertGreater(m_scores[0], m_scores[1])
+
 
 if __name__ == "__main__":
     unittest.main()
